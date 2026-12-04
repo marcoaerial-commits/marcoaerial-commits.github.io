@@ -454,8 +454,10 @@ const MSG_COTIZAR_WA = "Hola Marco, vi tu página web y quiero cotizar un servic
 if (cotizadorPausado) {
   /* los botones siguen llevando a cotizar.html (servicios sin precios + envío por WhatsApp) */
   document.querySelectorAll('a[href="cotizar.html"]').forEach(a => {
-    a.textContent = a.textContent.replace(/ en línea/i, "");
+    a.textContent = a.textContent.replace(/ en línea/i, "").replace(/^Cotizar ahora$/i, "Ver servicios y cotizar");
   });
+  /* en la franja final queda un solo botón (el de WhatsApp flotante sigue disponible) */
+  document.querySelectorAll(".cta-band .btn-ghost[data-wa]").forEach(a => a.remove());
 }
 document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
