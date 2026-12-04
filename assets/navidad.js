@@ -25,6 +25,20 @@
     logo.parentNode.insertBefore(s, logo);
   }
 
+
+  /* gorro de Santa sobre el botón flotante de WhatsApp */
+  var wa = document.querySelector("a.wa");
+  if (wa) {
+    css.textContent += "a.wa{overflow:visible}.gorro{position:absolute;top:-15px;right:-8px;width:46px;height:40px;" +
+      "transform:rotate(18deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}";
+    wa.insertAdjacentHTML("beforeend",
+      '<svg class="gorro" viewBox="0 0 46 40" aria-hidden="true">' +
+      '<path d="M6 30 C8 14 20 4 32 6 C38 7 41 13 40 20 C37 16 33 15 30 17 C34 21 36 26 36 30 Z" fill="#d62828"/>' +
+      '<path d="M30 17 C33 15 37 16 40 20" fill="none" stroke="#a4161a" stroke-width="1.2"/>' +
+      '<rect x="3" y="27" width="36" height="9" rx="4.5" fill="#fff"/>' +
+      '<circle cx="40.5" cy="21" r="4.5" fill="#fff"/></svg>');
+  }
+
   /* nieve: pocos copos, liviana y se respeta "reducir movimiento" */
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var c = document.createElement("canvas");
