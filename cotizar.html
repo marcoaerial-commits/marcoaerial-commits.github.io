@@ -248,6 +248,10 @@ footer{padding:40px 0;border-top:1px solid var(--line);color:var(--muted);font-s
     <p class="eyebrow rv">Cotizador</p>
     <h2 class="title rv">Recibe tu cotización en minutos</h2>
     <p class="lead rv">Elige los servicios y te enviamos la cotización con el valor total a tu correo.</p>
+    <div id="pausaAviso" style="display:none;margin-top:28px">
+      <p class="lead">El cotizador en línea está en pausa hasta el 1 de enero de 2027. Mientras tanto, escríbeme por WhatsApp y te respondo con la cotización.</p>
+      <a href="#" class="btn btn-primary" data-wa="Hola Marco, vi tu página web y quiero cotizar un servicio con drone. Te cuento: tipo de servicio, fecha y comuna o dirección del evento:" style="margin-top:18px">Cotizar por WhatsApp →</a>
+    </div>
 
     <div class="qbox">
       <form class="qform rv" id="qform">
@@ -361,6 +365,26 @@ const clp = n => "$" + Math.round(n).toLocaleString("es-CL");
 const waLink = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 
 $("#yr").textContent = new Date().getFullYear();
+/* ===== COTIZADOR EN PAUSA =====
+   Hasta esta fecha los botones "Cotizar" llevan a WhatsApp y el formulario queda oculto.
+   Desde el 1 de enero de 2027 (hora de Chile) todo vuelve solo a la normalidad. */
+const COTIZADOR_PAUSADO_HASTA = new Date("2027-01-01T00:00:00-03:00");
+const cotizadorPausado = new Date() < COTIZADOR_PAUSADO_HASTA;
+const MSG_COTIZAR_WA = "Hola Marco, vi tu página web y quiero cotizar un servicio con drone.";
+if (cotizadorPausado) {
+  document.querySelectorAll('a[href="cotizar.html"]').forEach(a => {
+    a.dataset.wa = MSG_COTIZAR_WA;
+    a.textContent = a.textContent.replace(/en línea/i, "por WhatsApp").replace(/^Cotizar ahora$/i, "Cotizar por WhatsApp");
+  });
+}
+if (cotizadorPausado) {
+  document.querySelector(".qbox").style.display = "none";
+  $("#pausaAviso").style.display = "block";
+  $("#cotizar > .wrap > .lead").style.display = "none";
+  $("#cotizar .title").textContent = "Cotiza por WhatsApp";
+  $("#cotizar .eyebrow").textContent = "Cotización";
+  $("#qform").addEventListener("submit", e => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+}
 document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
 /* abrir siempre desde el inicio */

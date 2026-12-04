@@ -445,6 +445,18 @@ const clp = n => "$" + Math.round(n).toLocaleString("es-CL");
 const waLink = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 
 $("#yr").textContent = new Date().getFullYear();
+/* ===== COTIZADOR EN PAUSA =====
+   Hasta esta fecha los botones "Cotizar" llevan a WhatsApp y el formulario queda oculto.
+   Desde el 1 de enero de 2027 (hora de Chile) todo vuelve solo a la normalidad. */
+const COTIZADOR_PAUSADO_HASTA = new Date("2027-01-01T00:00:00-03:00");
+const cotizadorPausado = new Date() < COTIZADOR_PAUSADO_HASTA;
+const MSG_COTIZAR_WA = "Hola Marco, vi tu página web y quiero cotizar un servicio con drone.";
+if (cotizadorPausado) {
+  document.querySelectorAll('a[href="cotizar.html"]').forEach(a => {
+    a.dataset.wa = MSG_COTIZAR_WA;
+    a.textContent = a.textContent.replace(/en línea/i, "por WhatsApp").replace(/^Cotizar ahora$/i, "Cotizar por WhatsApp");
+  });
+}
 document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
 /* abrir siempre desde el inicio */
