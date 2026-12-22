@@ -172,6 +172,10 @@ nav:not(.scrolled) .logo img{opacity:0}
 .pitem.pyt img{filter:none}
 .pitem img{position:relative;z-index:1}
 .pitem .play,.pitem .ov{z-index:2}
+/* videos propios verticales: mismo tamaño que los reels de Instagram del carrusel */
+.pg-v .pitem.v{aspect-ratio:auto;border:1px solid var(--line);scroll-snap-align:center}
+.pg-v .pitem.v::before{content:"";display:block;padding-bottom:calc(177.78% - 4px)}
+.pg-v .pitem.v img{position:absolute;inset:0;width:100%;height:100%;filter:none}
 .lb-in{width:100%;max-width:1000px;aspect-ratio:16/9}
 .lb-in.v{max-width:420px;aspect-ratio:9/16}
 .lb iframe,.lb img{width:100%;height:100%;border:0;border-radius:12px;object-fit:contain}
