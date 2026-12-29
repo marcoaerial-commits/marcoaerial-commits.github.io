@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Condiciones de vuelo para drones en Chile: clima, Kp y NOTAM | MarcoFPV</title>
+<meta name="description" content="Viento, clima, índice Kp y aeródromos cercanos según tu ubicación, con enlace directo a los NOTAM oficiales de la DGAC. Gratis.">
+<link rel="canonical" href="https://marcofpv.cl/herramientas/vuelo/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:url" content="https://marcofpv.cl/herramientas/vuelo/">
+<meta property="og:title" content="Condiciones de vuelo para drones en Chile | MarcoFPV">
+<meta property="og:description" content="Viento, clima, índice Kp y aeródromos cercanos según tu ubicación.">
+<meta property="og:image" content="https://marcofpv.cl/assets/og-logo.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L005VLG4GS"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L005VLG4GS');</script>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--mut:#a3a3a3;--line:#2a2a2a;--card:#0f0f0f;--acc:#3ee0a0;--warn:#f2c200;--bad:#ff8a8a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:640px;background:#000;color:#f2f2f2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#04130d;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}
+#map{height:340px;border-radius:14px;border:1px solid var(--line);margin-top:12px;background:#1a1a1a;z-index:0}
+.msg{font-size:14px;color:var(--mut);margin:10px 0 0}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:10px 0 0}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zona{border-radius:12px;padding:13px 14px;margin-top:14px;font-size:15px;border:1px solid}
+.zona.mal{background:#2a1212;border-color:#a04545;color:#ffd0d0}.zona.ojo{background:#211c08;border-color:#7a6512;color:#f3e2a0}.zona.ok{background:var(--card);border-color:var(--line);color:#d8d8d8}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.d{background:#1b1b1b;border-radius:10px;padding:11px 12px}
+.d span{display:block;font-size:13px;color:var(--mut)}.d b{font-size:21px;font-weight:700}.d small{display:block;font-size:13px;color:#cfcfcf}
+.d.full{grid-column:1/-1}
+.t{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:13px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.kp{display:flex;align-items:center;gap:14px}.kp b{font-size:40px;line-height:1;min-width:66px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:96px;margin-top:16px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:#d0d0d0;gap:3px}
+.bars i{display:block;border-radius:4px 4px 0 0;min-height:3px}
+.bars small{color:var(--mut);font-size:11px}
+.ad{padding:12px 0;border-bottom:1px solid var(--line)}.ad:last-of-type{border-bottom:0}
+.ad p{margin:0;font-size:15px}.ad small{color:var(--mut);font-size:13px}
+.ad div{display:flex;gap:8px;margin-top:9px}
+.lk{flex:1;text-align:center;padding:11px 8px;border-radius:10px;border:1px solid #555;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.lk.p{background:#fff;color:#000;border-color:#fff}
+.nota{font-size:13px;color:var(--mut);margin:12px 0 0}
+ul{margin:0;padding-left:20px;font-size:14px}li{margin-bottom:7px}
+a{color:inherit}
+.mfpv-pie{text-align:center;font-size:13px;line-height:2.1;margin-top:22px;color:var(--mut)}
+.leaflet-container a{color:#0b5cad}
+.leaflet-popup-content{font-size:14px}
+</style>
+</head>
+<body>
+<h1>Condiciones de vuelo</h1>
+<p class="sub">Clima, índice Kp y aeródromos cerca de ti</p>
+<main>
+  <div id="instalar"></div>
+  <button class="btn" id="gps" type="button">Usar mi ubicación</button>
+  <div id="map" role="application" aria-label="Mapa de aeródromos cercanos"></div>
+  <div class="leyenda"><span><i style="background:#ff5c5c"></i>Zona de aeródromo (referencial)</span><span><i style="background:#3ee0a0;border-radius:50%"></i>Tu punto</span><span><i style="background:#8a8a8a;border-radius:50%"></i>Helipuerto</span></div>
+  <p class="msg" id="msg" role="status">Usa tu GPS o toca el mapa para revisar otro lugar.</p>
+
+  <div id="res" hidden>
+    <div class="zona" id="zona"></div>
+    <section class="card"><h2>Clima</h2><div id="clima"></div></section>
+    <section class="card"><h2>NOTAM y aeródromos cercanos</h2><div id="ads"></div></section>
+  </div>
+  <section class="card"><h2>Índice Kp</h2><div id="kp"><p class="msg" style="margin:0">Cargando…</p></div></section>
+  <section class="card"><h2>Antes de volar</h2>
+    <ul>
+      <li><b>Esta página no autoriza un vuelo.</b> Confirma siempre los NOTAM en el sitio de la DGAC.</li>
+      <li>El mapa no muestra zonas prohibidas, restringidas o peligrosas, parques nacionales ni recintos militares. Revísalos en el <a href="https://aipchile.dgac.gob.cl/symfony/map" target="_blank" rel="noopener">mapa interactivo de la DGAC</a>.</li>
+      <li>Mide el viento en el lugar: puede ser distinto al pronóstico y más fuerte en altura.</li>
+    </ul>
+    <p class="nota">Privacidad: tu ubicación no se guarda. Se envía, aproximada, al servicio del clima, y el mapa carga desde OpenStreetMap la zona que miras.</p>
+    <p class="nota">Fuentes: clima de <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (CC BY 4.0), Kp de <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>, aeródromos de <a href="https://ourairports.com/countries/CL/" target="_blank" rel="noopener">OurAirports</a>. La lista de aeródromos puede estar incompleta.</p>
+  </section>
+</main>
+<div class="mfpv-pie">Hecho por <a href="/">Marco FPV Aerial Films</a><br>
+<a href="/herramientas/">Más herramientas</a> · <a href="/cotizar.html">Cotizar un servicio</a> · <a href="https://www.instagram.com/marco81fpv/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@marcofpvpilot" target="_blank" rel="noopener">TikTok</a></div>
+<script src="lib/leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const hora = d => d.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit', hour12:false });
+const DGAC = 'https://aipchile.dgac.gob.cl/';
+let ADS = null, marca = null, turno = 0;
+
+// ---------- Mapa
+const map = L.map('map').setView([-33.45, -70.66], 9);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+map.on('click', e => elegir(e.latlng.lat, e.latlng.wrap().lng, 'el punto que tocaste'));
+
+// ---------- Geometría local en km (suficiente para pocos km)
+const KM = 111.32;
+const aXY = (la, lo, la0, lo0) => [(lo - lo0) * KM * Math.cos(la0 * Math.PI / 180), (la - la0) * KM];
+const aLL = (x, y, la0, lo0) => [la0 + y / KM, lo0 + x / (KM * Math.cos(la0 * Math.PI / 180))];
+function dist(a, b, c, d) { const r = Math.PI / 180, s = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(s)); }
+// DAN 151: 2 km desde el umbral en la prolongación del eje y 1 km paralelo al eje
+function caja(p) {
+  const [x, y] = aXY(p[2], p[3], p[0], p[1]), l = Math.hypot(x, y), ux = x / l, uy = y / l;
+  return { l, ux, uy, esquinas: [[-2, -1], [l + 2, -1], [l + 2, 1], [-2, 1]].map(([a, t]) => aLL(ux * a - uy * t, uy * a + ux * t, p[0], p[1])) };
+}
+function dentroPista(p, la, lo) { const c = caja(p), [x, y] = aXY(la, lo, p[0], p[1]), a = x * c.ux + y * c.uy, t = -x * c.uy + y * c.ux; return a >= -2 && a <= c.l + 2 && Math.abs(t) <= 1; }
+// Devuelve 'si' (pista con coordenadas), 'quizas' (solo se conoce el centro) o ''
+function enZona(a, la, lo) {
+  if (a[4]) return '';
+  if (a[5].length) return a[5].some(p => dentroPista(p, la, lo)) ? 'si' : '';
+  return dist(la, lo, a[2], a[3]) <= 2 + a[6] ? 'quizas' : '';
+}
+const listo = fetch('aerodromos.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  ADS = d;
+  const st = { color: '#ff5c5c', weight: 1.5, fillOpacity: .2, interactive: false };
+  d.forEach(a => {
+    const pop = `<b>${esc(a[1])}</b>${a[0] ? '<br>' + a[0] + ` · <a href="${DGAC}notam?designador=${a[0]}" target="_blank" rel="noopener">Ver NOTAM</a>` : ''}`;
+    if (a[4]) L.circleMarker([a[2], a[3]], { radius: 4, color: '#555', weight: 1, fillColor: '#8a8a8a', fillOpacity: .9 }).bindPopup(pop).addTo(map);
+    else if (a[5].length) a[5].forEach(p => L.polygon(caja(p).esquinas, st).addTo(map));
+    else L.circle([a[2], a[3]], { ...st, dashArray: '5 5', radius: (2 + a[6]) * 1000 }).addTo(map);
+  });
+}).catch(() => { ADS = null; });
+
+// ---------- Ubicación
+$('gps').onclick = () => {
+  if (!navigator.geolocation) { $('msg').textContent = 'Tu navegador no entrega la ubicación. Toca el mapa para elegir el lugar.'; return; }
+  $('gps').disabled = true; $('msg').textContent = 'Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(p => {
+    $('gps').disabled = false;
+    const m = Math.round(p.coords.accuracy);
+    elegir(p.coords.latitude, p.coords.longitude, `tu ubicación (precisión de ${m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m'})`, p.coords.accuracy);
+  }, e => {
+    $('gps').disabled = false;
+    $('msg').textContent = e.code === 1 ? 'No diste permiso de ubicación. Actívalo en tu navegador o toca el mapa para elegir el lugar.' : 'No pude obtener tu ubicación. Inténtalo al aire libre o toca el mapa.';
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+};
+async function elegir(la, lo, que, prec) {
+  const t = ++turno;
+  if (marca) marca.remove();
+  marca = L.layerGroup([L.circleMarker([la, lo], { radius: 8, color: '#fff', weight: 2, fillColor: '#3ee0a0', fillOpacity: 1 })]).addTo(map);
+  if (prec) marca.addLayer(L.circle([la, lo], { radius: prec, color: '#3ee0a0', weight: 1, fillOpacity: .08, interactive: false }));
+  map.setView([la, lo], Math.max(map.getZoom(), 12));
+  $('msg').textContent = `Mostrando ${que}: ${la.toFixed(4)}, ${lo.toFixed(4)}.`;
+  $('res').hidden = false;
+  $('clima').innerHTML = '<p class="msg" style="margin:0">Cargando…</p>';
+  clima(la, lo, t);
+  await listo;
+  if (t === turno) aerodromos(la, lo, prec || 0);
+}
+function aerodromos(la, lo, prec) {
+  const z = $('zona');
+  const manual = `<a class="lk p" href="${DGAC}notam" target="_blank" rel="noopener">Buscar NOTAM en la DGAC</a>`;
+  if (!ADS) {
+    z.className = 'zona ojo'; z.textContent = 'No pude cargar los aeródromos. Revisa la zona en el mapa de la DGAC antes de volar.';
+    $('ads').innerHTML = '<div class="ad"><div>' + manual + '</div></div>'; return;
+  }
+  const orden = ADS.map(a => ({ a, d: dist(la, lo, a[2], a[3]) })).sort((x, y) => x.d - y.d);
+  if (orden[0].d > 300) {
+    z.className = 'zona ojo'; z.textContent = 'Este lugar parece estar fuera de Chile. El mapa solo tiene aeródromos chilenos: consulta los NOTAM con la autoridad local.';
+    $('ads').innerHTML = '<p class="msg" style="margin:0">Sin datos para esta zona.</p>'; return;
+  }
+  const si = orden.find(o => enZona(o.a, la, lo) === 'si'), qz = orden.find(o => enZona(o.a, la, lo) === 'quizas');
+  if (si) { z.className = 'zona mal'; z.innerHTML = `<b>Estás dentro de la zona de ${esc(si.a[1])}.</b> La norma DAN 151 no permite operar aquí: a menos de 2 km del umbral en la prolongación de la pista, ni a menos de 1 km paralelo a ella.`; }
+  else if (qz) { z.className = 'zona ojo'; z.innerHTML = `<b>Podrías estar dentro de la zona de ${esc(qz.a[1])}.</b> No tengo la posición exacta de su pista: confírmala con la DGAC antes de volar.`; }
+  else { z.className = 'zona ok'; z.innerHTML = `<b>El punto no cae en las zonas de aeródromo de este mapa.</b> Faltan otras restricciones por revisar, incluidos los NOTAM.${prec > 500 ? ' La precisión de tu GPS es baja: compruébalo en el mapa.' : ''}`; }
+  const cerca = orden.filter(o => o.a[0] && !o.a[4]).slice(0, 4);
+  $('ads').innerHTML = '<p class="msg" style="margin:0 0 4px">Abre los NOTAM oficiales de cada aeródromo. Las horas de un NOTAM están en UTC.</p>' + cerca.map(({ a, d }) =>
+    `<div class="ad"><p>${esc(a[1])}</p><small>${a[0]} · a ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km</small><div><a class="lk p" href="${DGAC}notam?designador=${a[0]}" target="_blank" rel="noopener">Ver NOTAM</a><a class="lk" href="${DGAC}metar/${a[0]}" target="_blank" rel="noopener">METAR</a></div></div>`).join('') +
+    `<p class="nota">Un NOTAM también puede cubrir toda una región. <a href="${DGAC}notam" target="_blank" rel="noopener">Buscar en todos los NOTAM</a></p>`;
+}
+
+// ---------- Clima (MET Norway)
+const CIELO = { clearsky:'Despejado', fair:'Mayormente despejado', partlycloudy:'Parcial nublado', cloudy:'Nublado', fog:'Niebla' };
+function cielo(c) {
+  if (!c) return '—';
+  const k = c.replace(/_(day|night|polartwilight)$/, '');
+  if (CIELO[k]) return CIELO[k];
+  return (/snow/.test(k) ? 'Nieve' : /sleet/.test(k) ? 'Aguanieve' : 'Lluvia') + (/thunder/.test(k) ? ' con tormenta' : '');
+}
+const RUMBO = ['N','NE','E','SE','S','SO','O','NO'];
+const rumbo = g => RUMBO[Math.round(g / 45) % 8];
+const kmh = v => Math.round(v * 3.6);
+async function clima(la, lo, t) {
+  const c = $('clima');
+  try {
+    const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${la.toFixed(2)}&lon=${lo.toFixed(2)}`);
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (t !== turno) return;
+    const ahora = Date.now(), s = j.properties.timeseries;
+    let i = s.findIndex(x => new Date(x.time).getTime() > ahora - 1800000); if (i < 0) throw 0;
+    const x = s[i], d = x.data.instant.details, n = x.data.next_1_hours || x.data.next_6_hours || {};
+    const ll = (n.details || {}).precipitation_amount, v = d.wind_speed;
+    const nota = v >= 10.7 ? 'Muy fuerte: supera lo que resisten muchos drones pequeños' : v >= 8 ? 'Fuerte para un drone pequeño' : v >= 5 ? 'Moderado' : 'Suave';
+    c.innerHTML = `<div class="g">
+      <div class="d full"><span>Viento a 10 m del suelo</span><b>${kmh(v)} km/h</b> <small>${v.toFixed(1).replace('.', ',')} m/s desde el ${rumbo(d.wind_from_direction)}. ${nota}.</small>${d.wind_speed_of_gust != null ? `<small>Ráfagas de ${kmh(d.wind_speed_of_gust)} km/h.</small>` : ''}</div>
+      <div class="d"><span>Cielo</span><b style="font-size:17px">${cielo((n.summary || {}).symbol_code)}</b><small>${Math.round(d.cloud_area_fraction)} % de nubes</small></div>
+      <div class="d"><span>Temperatura</span><b>${Math.round(d.air_temperature)} °C</b><small>Humedad ${Math.round(d.relative_humidity)} %</small></div>
+      <div class="d"><span>Lluvia</span><b>${ll != null ? String(ll).replace('.', ',') + ' mm' : '—'}</b><small>${x.data.next_1_hours ? 'próxima hora' : 'próximas 6 h'}</small></div>
+      <div class="d"><span>Nubes bajas</span><b>${Math.round(d.cloud_area_fraction_low ?? 0)} %</b><small>${d.fog_area_fraction > 0 ? `Niebla ${Math.round(d.fog_area_fraction)} %` : 'Sin niebla prevista'}</small></div>
+    </div>
+    <div class="t"><table><thead><tr><th>Hora</th><th>Viento</th><th>Desde</th><th>Lluvia</th><th>Cielo</th></tr></thead><tbody>${s.slice(i + 1, i + 7).map(q => { const e = q.data.instant.details, m = q.data.next_1_hours || q.data.next_6_hours || {}; return `<tr><td>${hora(new Date(q.time))}</td><td>${kmh(e.wind_speed)} km/h</td><td>${rumbo(e.wind_from_direction)}</td><td>${(m.details || {}).precipitation_amount ?? '—'} mm</td><td>${cielo((m.summary || {}).symbol_code)}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="nota">Pronóstico para las ${hora(new Date(x.time))}, no una medición.${d.wind_speed_of_gust == null ? ' <b>No incluye ráfagas</b> en esta zona: mídelas en el lugar.' : ''}</p>`;
+  } catch (e) { if (t === turno) c.innerHTML = '<p class="msg" style="margin:0">No pude cargar el clima. Revisa tu conexión e inténtalo de nuevo.</p>'; }
+}
+
+// ---------- Kp (NOAA)
+const colorKp = k => k >= 5 ? '#ff6b6b' : k >= 4 ? '#f2c200' : '#3ee0a0';
+(async () => {
+  try {
+    const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');
+    if (!r.ok) throw 0;
+    const f = (await r.json()).map(x => ({ t: new Date(x.time_tag + 'Z').getTime(), k: +x.kp })).filter(x => !isNaN(x.t) && !isNaN(x.k));
+    const n = Date.now(), i = f.findIndex(x => x.t <= n && n < x.t + 10800000); if (i < 0) throw 0;
+    const a = f[i], sig = f.slice(i, i + 8), mx = sig.reduce((p, q) => q.k > p.k ? q : p);
+    const txt = k => k >= 5 ? 'Tormenta geomagnética: el GPS y la brújula pueden fallar. Evita depender del GPS.' : k >= 4 ? 'Actividad alta: vigila la cantidad de satélites y la brújula.' : 'Actividad baja: no se esperan problemas de GPS por esta causa.';
+    const num = k => k.toFixed(1).replace('.', ',');
+    $('kp').innerHTML = `<div class="kp"><b style="color:${colorKp(a.k)}">${num(a.k)}</b><span>${txt(a.k)}</span></div>
+      <div class="bars" role="img" aria-label="Kp de las próximas 24 horas, máximo ${num(mx.k)}">${sig.map(x => `<div>${num(x.k)}<i style="height:${x.k / 9 * 58}px;background:${colorKp(x.k)}"></i><small>${hora(new Date(x.t)).slice(0, 2)} h</small></div>`).join('')}</div>
+      <p class="nota">Estimación y pronóstico por bloques de 3 horas, en la hora de tu teléfono. Máximo en 24 h: ${num(mx.k)}.</p>`;
+  } catch (e) { $('kp').innerHTML = '<p class="msg" style="margin:0">No pude cargar el índice Kp. <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">Verlo en NOAA</a></p>'; }
+})();
+</script>
+<script src="/herramientas/instalar.js" defer></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/herramientas/sw.js',{scope:'/herramientas/'}).catch(()=>{}));</script>
+</body>
+</html>
