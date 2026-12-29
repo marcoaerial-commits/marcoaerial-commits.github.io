@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rates FPV para Avata 2, Pavo20 Pro II y Mavic 3 Pro | MarcoFPV</title>
-<meta name="description" content="Rates y ajustes recomendados según el tipo de toma para DJI Avata 2, BetaFPV Pavo20 Pro II 4S (Betaflight) y DJI Mavic 3 Pro. Gratis.">
+<title>Rates y ajustes para drones DJI: FPV, Mini, Air y Mavic | MarcoFPV</title>
+<meta name="description" content="Rates, ganancia y expo de partida según el tipo de toma para drones DJI FPV, Avata, Neo, Mini, Air, Flip, Lito y Mavic, y BetaFPV Pavo20 Pro II. Gratis.">
 <link rel="canonical" href="https://marcofpv.cl/herramientas/rates/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://marcofpv.cl/herramientas/rates/">
-<meta property="og:title" content="Rates FPV para Avata 2, Pavo20 Pro II y Mavic 3 Pro | MarcoFPV">
-<meta property="og:description" content="Rates y ajustes recomendados según el tipo de toma para DJI Avata 2, BetaFPV Pavo20 Pro II 4S (Betaflight) y DJI Mavic 3 Pro. Gratis.">
+<meta property="og:title" content="Rates y ajustes para drones DJI: FPV, Mini, Air y Mavic | MarcoFPV">
+<meta property="og:description" content="Rates, ganancia y expo de partida según el tipo de toma para drones DJI FPV, Avata, Neo, Mini, Air, Flip, Lito y Mavic, y BetaFPV Pavo20 Pro II. Gratis.">
 <meta property="og:image" content="https://marcofpv.cl/assets/og-logo.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -63,9 +63,9 @@
   .toast.show{opacity:1}
   .help summary{cursor:pointer;font-size:14px;font-weight:600}
   .help p{font-size:13px;color:var(--mut);margin:8px 0 0;line-height:1.45}
-  .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-  .seg button{flex:1;background:none;border:0;color:var(--mut);padding:10px 6px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
-  .seg button.on{background:var(--acc);color:#111}
+  .seg label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+  .seg select{width:100%;padding:13px 12px;border-radius:12px;border:1.5px solid var(--acc);background:var(--panel);color:var(--txt);font:600 17px/1.2 -apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+  .nota{font-size:13px;color:#e8d48a;background:#1f1d10;border-radius:8px;padding:8px 10px;margin-top:10px;line-height:1.45}
   .where{font-size:12px;color:var(--mut);background:#080808;border-radius:8px;padding:8px 10px;margin-top:12px;line-height:1.4}
   .warn{font-size:13px;color:#ffb3b3;background:#2a1717;border-radius:8px;padding:8px 10px;margin-bottom:10px}
   .graph{background:#080808;border-radius:10px;padding:8px 6px 10px}
@@ -91,7 +91,8 @@
   <div class="sub" id="sub"></div>
   <div id="instalar"></div>
   <div class="warn">⚠️ Estos valores son un punto de partida, no una configuración universal. Anota tus rates actuales antes de cambiarlos y prueba cada perfil en un espacio abierto y sin personas.</div>
-  <div class="seg" id="seg"></div>
+  <div class="seg"><label for="seg">Drone</label><select id="seg"></select></div>
+  <div class="nota" id="nota" hidden></div>
 
   <div class="label">Tipo de toma</div>
   <div class="chips" id="chips"></div>
@@ -113,10 +114,10 @@
       <p><b>Sensibilidad central:</b> cuánto reacciona el drone con movimientos pequeños del stick. Más bajo = más fino.</p>
       <p><b>Velocidad máx.:</b> grados por segundo con el stick al tope. Más alto = giros y flips más rápidos.</p>
       <p><b>Expo:</b> cuánto se suaviza el centro antes de llegar al máximo. Más alto = centro más tranquilo.</p>
-      <p><b>Límite de Atti (Avata 2):</b> activado limita el ángulo de inclinación (sin flips). Desactivado = acro completo.</p>
-      <p><b>Mavic 3 Pro:</b> no usa rates acro. Se ajusta la velocidad angular (qué tan rápido gira/panea), la suavidad de yaw (cómo arranca y termina el giro), el frenado y la velocidad del gimbal, por modo C, N y S.</p>
+      <p><b>Límite de Atti (drones DJI FPV):</b> activado limita el ángulo de inclinación (sin flips). Desactivado = acro completo.</p>
+      <p><b>Drones de cámara (Mini, Air, Mavic, Flip, Lito):</b> no usan rates acro. Se ajusta la velocidad angular (qué tan rápido gira/panea), la suavidad de yaw (cómo arranca y termina el giro), el frenado y la velocidad del gimbal, por modo C, N y S.</p>
       <p><b>Pavo20 (Betaflight):</b> los mismos tres valores se cargan en la pestaña Rates con el tipo de rates <b>Actual</b>. Throttle Mid y Throttle Expo suavizan el acelerador cerca del hover.</p>
-      <p>Solo sirve para los tres drones de la lista: los valores no se traspasan a otros modelos.</p>
+      <p>Cada drone tiene sus límites: no uses los valores de un modelo en otro.</p>
     </details>
   </div>
 
@@ -241,6 +242,49 @@ const DRONES = {
     ]
   }
 };
+
+// ===== Más modelos DJI. Los valores parten de los perfiles de arriba, ajustados a los límites de cada drone.
+DRONES.avata.grupo = "DJI con modo manual"; DRONES.mavic.grupo = "DJI Mavic"; DRONES.pavo.grupo = "Betaflight"; DRONES.pavo.label = "BetaFPV Pavo20 Pro II 4S";
+DRONES.avata.label = "DJI Avata 2"; DRONES.mavic.label = "DJI Mavic 3 Pro"; DRONES.mavic.lim = [21,8,6];
+const conMenos = "Este modelo puede mostrar menos opciones en DJI Fly. Usa las que aparezcan y deja el resto como está.";
+function fpv(key, label, quitar, nota, cambia){
+  const base = DRONES.avata, fuera = ["actual", ...quitar];
+  DRONES[key] = {...base, label, title:"Rates "+label+" · Modo M", nota,
+    profiles: base.profiles.filter(x=>!fuera.includes(x.id)).map(x=>({...x, ...((cambia||{})[x.id]||{}), tips:x.tips.filter(s=>!/Avata 2|HorizonSteady|Easy/.test(s))}))};
+}
+const otrosNombres = "Valores adaptados desde el Avata 2 y sin probar en este modelo. Si tus goggles no muestran sensibilidad central, velocidad máxima y expo, no los copies: los números no significan lo mismo.";
+fpv("avata1","DJI Avata",[],otrosNombres);
+fpv("djifpv","DJI FPV",["indoor","nocheExtInt","djInt","travInt","inmob","inspec"],otrosNombres+" Es un drone pesado y rápido, sin protección de hélices: no lo uses en interiores ni cerca de personas.");
+const neoNo = ["nocheExt","djExt","enduro","autos","agua","free"], neoMtb = {mtb:{warn:"Es un drone muy liviano y lento: úsalo solo en tramos cortos, lentos y sin viento."}};
+const neoNota = "Necesitas DJI Goggles 3 o N3 y el FPV Remote Controller 3 para el modo manual. Valores adaptados desde el Avata 2 y sin probar en este modelo.";
+fpv("neo2","DJI Neo 2",neoNo,neoNota,neoMtb);
+fpv("neo","DJI Neo",neoNo,neoNota,neoMtb);
+// clave, nombre, grupo, [horizontal, ascenso, descenso] máx. en m/s, teleobjetivo, menos opciones
+[["mavic4","DJI Mavic 4 Pro","DJI Mavic",[25,10,10],"168 mm"],
+ ["mavic3","DJI Mavic 3","DJI Mavic",[21,8,6],"162 mm"],
+ ["mavic3c","DJI Mavic 3 Classic","DJI Mavic",[21,8,6]],
+ ["air3s","DJI Air 3S","DJI Air",[21,10,10],"70 mm"],
+ ["air3","DJI Air 3","DJI Air",[21,10,10],"70 mm"],
+ ["air2s","DJI Air 2S","DJI Air",[19,6,6]],
+ ["mavicair2","DJI Mavic Air 2","DJI Air",[19,4,3]],
+ ["mini5","DJI Mini 5 Pro","DJI Mini",[18,10,6]],
+ ["mini4","DJI Mini 4 Pro","DJI Mini",[16,5,5]],
+ ["mini3p","DJI Mini 3 Pro","DJI Mini",[16,5,5]],
+ ["mini3","DJI Mini 3","DJI Mini",[16,5,3.5],"",1],
+ ["mini2","DJI Mini 2 / Mini 2 SE / Mini 4K","DJI Mini",[16,5,3.5],"",1],
+ ["minise","DJI Mini SE","DJI Mini",[13,4,3],"",1],
+ ["litox1","DJI Lito X1","DJI Lito, Flip y Avata 360",[18,7,7],"",1],
+ ["lito1","DJI Lito 1","DJI Lito, Flip y Avata 360",[18,7,7],"",1],
+ ["flip","DJI Flip","DJI Lito, Flip y Avata 360",[12,5,5],"",1],
+ ["avata360","DJI Avata 360","DJI Lito, Flip y Avata 360",[18,10,10],"",1]
+].forEach(([key,label,grupo,lim,tele,menos])=>{
+  const tip = s => /70 mm|166 mm/.test(s) ? (tele ? s.replace(/70 mm|166 mm/,tele) : null)
+    : /21 m\/s/.test(s) ? s.replace("21 m/s", lim[0]+" m/s") : s;
+  DRONES[key] = {...DRONES.mavic, label, grupo, lim, title:label+" · Ganancia y expo",
+    nota: (key==="avata360" ? "El Avata 360 no tiene modo manual: se ajusta como un drone de cámara. " : "") + (menos ? conMenos : "") || null,
+    profiles: DRONES.mavic.profiles.map(x=>({...x, h: x.id==="vehiculos" ? lim[0] : Math.min(x.h,lim[0]), up:Math.min(x.up,lim[1]), dn:Math.min(x.dn,lim[2]), tips:x.tips.map(tip).filter(Boolean)}))};
+});
+const GRUPOS = ["DJI con modo manual","DJI Mini","DJI Air","DJI Mavic","DJI Lito, Flip y Avata 360","Betaflight"];
 const ATTI = {on:["Activado","on"], off:["Desactivado","off"], opt:["Opcional","opt"]};
 const LVL = {"-2":"Mucho más suave","-1":"Un poco más suave","0":"Valores base","1":"Un poco más ágil","2":"Mucho más ágil"};
 let droneKey = "avata", cur, tune = 0;
@@ -261,13 +305,11 @@ function adj([c,m,e]){
 const f2 = e => e.toFixed(2);
 
 function renderSeg(){
-  const el=document.getElementById("seg"); el.innerHTML="";
-  Object.entries(DRONES).forEach(([k,d])=>{
-    const b=document.createElement("button");
-    b.textContent=d.label; b.className=k===droneKey?"on":"";
-    b.onclick=()=>{droneKey=k; try{localStorage.setItem("rates-drone",k)}catch(e){}; loadProfile(); renderAll();};
-    el.appendChild(b);
-  });
+  const el=document.getElementById("seg");
+  el.innerHTML=GRUPOS.map(g=>`<optgroup label="${g}">`+Object.entries(DRONES).filter(([,d])=>d.grupo===g).map(([k,d])=>`<option value="${k}">${d.label}</option>`).join("")+"</optgroup>").join("");
+  el.value=droneKey;
+  el.onchange=()=>{droneKey=el.value; try{localStorage.setItem("rates-drone",droneKey)}catch(e){}; loadProfile(); renderAll();};
+  const nt=document.getElementById("nota"); nt.hidden=!DRONES[droneKey].nota; nt.textContent=DRONES[droneKey].nota||"";
   document.getElementById("ttl").textContent=DRONES[droneKey].title;
   document.getElementById("sub").textContent=DRONES[droneKey].sub;
 }
@@ -282,8 +324,8 @@ function renderChips(){
   });
 }
 function djiAdj(c){
-  const k=1+tune*0.15, sm=v=>clamp(Math.round(v*(1-tune*0.2)),1,100), r1=v=>Math.round(v*10)/10;
-  return {h:r1(clamp(c.h*k,0.5,21)), up:r1(clamp(c.up*k,0.5,8)), dn:r1(clamp(c.dn*k,0.5,6)), ang:clamp(Math.round(c.ang*k),5,100),
+  const L=DRONES[droneKey].lim, k=1+tune*0.15, sm=v=>clamp(Math.round(v*(1-tune*0.2)),1,100), r1=v=>Math.round(v*10)/10;
+  return {h:r1(clamp(c.h*k,0.5,L[0])), up:r1(clamp(c.up*k,0.5,L[1])), dn:r1(clamp(c.dn*k,0.5,L[2])), ang:clamp(Math.round(c.ang*k),5,100),
     ys:sm(c.ys), brk:clamp(Math.round(c.brk*(1+tune*0.15)),10,150), ex:c.ex, gs:clamp(Math.round(c.gs*k),1,100), gsm:sm(c.gsm)};
 }
 const MODES={C:"Cine (C)",N:"Normal (N)",S:"Sport (S)"};
@@ -311,7 +353,7 @@ function renderDJI(d){
     <div class="label">Consejos</div>
     <ul>${cur.tips.map(t=>`<li>${t}</li>`).join("")}</ul>
     <div class="btns"><button class="act" id="copy">Copiar valores</button></div>`;
-  document.getElementById("copy").onclick=()=>toastCopy(`Mavic 3 Pro · ${cur.name}${tune?` (${LVL[tune]})`:""}
+  document.getElementById("copy").onclick=()=>toastCopy(`${d.label} · ${cur.name}${tune?` (${LVL[tune]})`:""}
 Modo: ${MODES[cur.mode]}
 Vel. horizontal: ${v.h} m/s | Ascenso: ${v.up} m/s | Descenso: ${v.dn} m/s
 Vel. angular: ${v.ang} °/s | Suavidad yaw: ${v.ys} | Frenado: ${v.brk}

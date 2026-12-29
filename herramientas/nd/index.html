@@ -169,7 +169,7 @@
   <section class="card intro hidden" id="intro">
     <p class="lbl">Antes de empezar</p>
     <ul>
-      <li><b>Configura tu equipo:</b> en Ajustes elige o agrega tu drone y marca los filtros ND que tienes. Los de ahora son de ejemplo.</li>
+      <li><b>Configura tu equipo:</b> en Ajustes elige tu drone DJI (o agrega otro) y marca los filtros ND que tienes. Los de ahora son de ejemplo.</li>
       <li><b>Tus fotos no se suben:</b> se leen en tu propio teléfono. El historial también queda solo ahí.</li>
       <li><b>Es una guía:</b> confirma siempre la exposición con el histograma de tu drone.</li>
     </ul>
@@ -204,6 +204,7 @@
   <section class="card">
     <p class="lbl">2 · Cómo vas a grabar</p>
     <select id="selDrone" aria-label="Drone"></select>
+    <div class="hint" id="hintDrone">¿No está tu drone? Abre la lista: abajo están los demás modelos DJI.</div>
     <div class="sub">
       <p class="lbl">Tipo de toma</p>
       <div class="presets" id="presets"></div>
@@ -315,10 +316,11 @@
   <section class="card">
     <p class="lbl">Mis drones y filtros</p>
     <div id="listaDrones"></div>
-    <div class="acciones"><button class="btn" id="btnAgregar">+ Agregar otro drone</button></div>
+    <div class="dr" style="padding-bottom:0"><div class="f"><label for="selCat">Agregar un drone DJI</label><select id="selCat"></select></div></div>
+    <div class="acciones"><button class="btn" id="btnAgregar">+ Agregar otro modelo a mano</button></div>
     <div class="nota">
       Aperturas: separa con coma si tu cámara tiene apertura variable (ej. 2.8, 4, 5.6, 8, 11).<br>
-      Apertura e ISO mínimo: búscalos en la ficha técnica de tu drone; si agregas uno, cámbialos por los suyos.<br>
+      Los modelos DJI vienen con apertura e ISO mínimo de referencia. Confírmalos con la ficha técnica de tu drone, sobre todo en modelos antiguos.<br>
       ISO D-Log M: revisa en tu drone cuál es el ISO mínimo permitido en D-Log M y ajústalo aquí.<br>
       Códigos de foto: el modelo que el drone escribe en sus fotos. Se agregan solos cuando confirmas una foto.
     </div>
@@ -398,10 +400,59 @@ const LUZ = [
 ];
 const POS_DEFECTO = { lat: -33.45, lng: -70.66 }; // Santiago, si no hay GPS
 
+// Catálogo DJI. log: perfil plano del modelo; false = solo Normal. ISO mínimo 100 en todos.
+const CATALOGO = [
+  {"id": "mavic4h", "serie": "Mavic", "nombre": "DJI Mavic 4 Pro · 28 mm", "aperturas": [2, 2.8, 4, 5.6, 8, 11], "log": "D-Log M", "exif": []},
+  {"id": "mavic4m", "serie": "Mavic", "nombre": "DJI Mavic 4 Pro · 70 mm", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "mavic4t", "serie": "Mavic", "nombre": "DJI Mavic 4 Pro · 168 mm", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "mavic3pro", "serie": "Mavic", "nombre": "DJI Mavic 3 Pro (Hasselblad)", "aperturas": [2.8, 4, 5.6, 8, 11], "log": "D-Log M", "exif": ["l2d", "mavic 3"]},
+  {"id": "mavic3pm", "serie": "Mavic", "nombre": "DJI Mavic 3 Pro · 70 mm", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "mavic3pt", "serie": "Mavic", "nombre": "DJI Mavic 3 Pro · 166 mm", "aperturas": [3.4], "log": "D-Log M", "exif": []},
+  {"id": "mavic3", "serie": "Mavic", "nombre": "DJI Mavic 3 / Mavic 3 Classic", "aperturas": [2.8, 4, 5.6, 8, 11], "log": "D-Log M", "exif": []},
+  {"id": "mavic2p", "serie": "Mavic", "nombre": "DJI Mavic 2 Pro", "aperturas": [2.8, 4, 5.6, 8, 11], "log": "D-Log M", "exif": ["l1d"]},
+  {"id": "mavic2z", "serie": "Mavic", "nombre": "DJI Mavic 2 Zoom", "aperturas": [2.8], "log": "D-Cinelike", "exif": ["fc2204"]},
+  {"id": "air3sg", "serie": "Air", "nombre": "DJI Air 3S · gran angular", "aperturas": [1.8], "log": "D-Log M", "exif": []},
+  {"id": "air3st", "serie": "Air", "nombre": "DJI Air 3S · tele 70 mm", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "air3g", "serie": "Air", "nombre": "DJI Air 3 · gran angular", "aperturas": [1.7], "log": "D-Log M", "exif": []},
+  {"id": "air3t", "serie": "Air", "nombre": "DJI Air 3 · tele 70 mm", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "air2s", "serie": "Air", "nombre": "DJI Air 2S", "aperturas": [2.8], "log": "D-Log M", "exif": ["fc3411"]},
+  {"id": "mavicair2", "serie": "Air", "nombre": "DJI Mavic Air 2", "aperturas": [2.8], "log": "D-Cinelike", "exif": ["fc3170"]},
+  {"id": "mini5", "serie": "Mini", "nombre": "DJI Mini 5 Pro", "aperturas": [1.8], "log": "D-Log M", "exif": []},
+  {"id": "mini4", "serie": "Mini", "nombre": "DJI Mini 4 Pro", "aperturas": [1.7], "log": "D-Log M", "exif": ["fc8482"]},
+  {"id": "mini3p", "serie": "Mini", "nombre": "DJI Mini 3 Pro", "aperturas": [1.7], "log": "D-Cinelike", "exif": ["fc3582"]},
+  {"id": "mini3", "serie": "Mini", "nombre": "DJI Mini 3", "aperturas": [1.7], "log": false, "exif": []},
+  {"id": "mini2", "serie": "Mini", "nombre": "DJI Mini 2 / Mini 2 SE / Mini 4K", "aperturas": [2.8], "log": false, "exif": ["fc7303"]},
+  {"id": "minise", "serie": "Mini", "nombre": "DJI Mini SE", "aperturas": [2.8], "log": false, "exif": []},
+  {"id": "litox1", "serie": "Lito y Flip", "nombre": "DJI Lito X1", "aperturas": [1.7], "log": "D-Log M", "exif": []},
+  {"id": "lito1", "serie": "Lito y Flip", "nombre": "DJI Lito 1", "aperturas": [1.8], "log": false, "exif": []},
+  {"id": "flip", "serie": "Lito y Flip", "nombre": "DJI Flip", "aperturas": [1.7], "log": "D-Log M", "exif": []},
+  {"id": "avata2", "serie": "FPV y Neo", "nombre": "DJI Avata 2", "aperturas": [2.8], "log": "D-Log M", "exif": []},
+  {"id": "avata1", "serie": "FPV y Neo", "nombre": "DJI Avata", "aperturas": [2.8], "log": "D-Cinelike", "exif": []},
+  {"id": "djifpv", "serie": "FPV y Neo", "nombre": "DJI FPV", "aperturas": [2.8], "log": "D-Cinelike", "exif": []},
+  {"id": "neo2", "serie": "FPV y Neo", "nombre": "DJI Neo 2", "aperturas": [2.2], "log": false, "exif": []},
+  {"id": "neo", "serie": "FPV y Neo", "nombre": "DJI Neo", "aperturas": [2.8], "log": false, "exif": []}
+];
+const logDe = d => d.log === false ? null : (d.log || 'D-Log M');
+function agregarDeCatalogo(id) {
+  let d = cfg.drones.find(x => x.id === id);
+  if (!d) {
+    const c = CATALOGO.find(x => x.id === id);
+    d = { id: c.id, nombre: c.nombre, aperturas: [...c.aperturas], isoNormal: 100, isoDlog: 100, filtros: [8, 16, 32, 64], exif: [...c.exif], log: c.log };
+    cfg.drones.push(d);
+  }
+  cfg.sel.drone = d.id;
+  return d;
+}
+function opcionesCatalogo() {
+  const faltan = CATALOGO.filter(c => !cfg.drones.some(d => d.id === c.id));
+  return [...new Set(faltan.map(c => c.serie))].map(s => `<optgroup label="DJI ${s}">` +
+    faltan.filter(c => c.serie === s).map(c => `<option value="cat:${c.id}">${esc(c.nombre)}</option>`).join('') + '</optgroup>').join('');
+}
+
 const DEFAULT = {
   drones: [
-    { id: 'avata2', nombre: 'DJI Avata 2', aperturas: [2.8], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32], exif: ['avata'] },
-    { id: 'mavic3pro', nombre: 'DJI Mavic 3 Pro (Hasselblad)', aperturas: [2.8, 4, 5.6, 8, 11], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32, 64], exif: ['l2d', 'mavic 3'] },
+    { id: 'avata2', nombre: 'DJI Avata 2', aperturas: [2.8], isoNormal: 100, isoDlog: 100, filtros: [8, 16, 32], exif: ['avata'] },
+    { id: 'mavic3pro', nombre: 'DJI Mavic 3 Pro (Hasselblad)', aperturas: [2.8, 4, 5.6, 8, 11], isoNormal: 100, isoDlog: 100, filtros: [8, 16, 32, 64], exif: ['l2d', 'mavic 3'] },
     { id: 'o4pro', nombre: 'DJI O4 Air Unit Pro', aperturas: [2.8], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32], exif: [] }
   ],
   sel: { drone: 'avata2', perfil: 'normal', fps: 30, apertura: 2.8, comp: 0, res: '4K', preset: 'estandar', dlogExp: 0 }
@@ -514,7 +565,9 @@ async function leerFoto(file) {
   let boton = '';
   if (esDrone) {
     cfg.sel.comp = 0; // la foto ya es desde el aire
-    const encontrado = cfg.drones.find(d => d.exif.some(c => c && modelo.toLowerCase().includes(c.toLowerCase())));
+    const coincide = d => d.exif.some(c => c && modelo.toLowerCase().includes(c.toLowerCase()));
+    let encontrado = cfg.drones.find(coincide);
+    if (!encontrado) { const c = CATALOGO.find(coincide); if (c) encontrado = agregarDeCatalogo(c.id); }
     if (encontrado) {
       cfg.sel.drone = encontrado.id;
       aviso = `Foto de ${encontrado.nombre}: seleccioné ese drone y el ambiente "Igual que la foto".`;
@@ -700,11 +753,12 @@ function calcular() {
   const d = drone();
   const s = cfg.sel;
   const N = d.aperturas.length > 1 ? s.apertura : d.aperturas[0];
-  const dlog = s.perfil === 'dlog';
+  const plano = logDe(d);
+  const dlog = s.perfil === 'dlog' && !!plano;
   const isoBase = dlog ? d.isoDlog : d.isoNormal;
   const tObj = 1 / (2 * s.fps);
   const evEscena = evMedido() + s.comp;
-  const expo = dlog ? s.dlogExp : 0; // sobreexposición buscada en D-Log M
+  const expo = plano === 'D-Log M' && dlog ? s.dlogExp : 0; // sobreexposición buscada en D-Log M
   const ev = evEscena - expo;
 
   // Pasos de luz que sobran respecto a la exposición ideal del drone
@@ -761,10 +815,10 @@ function calcular() {
       ? `Alternativa: ${nA} con ${fmtSh(tObj / Math.pow(2, dA))} (obturación más rápida, sin subir ISO).`
       : `Alternativa: ${nA} con ${fmtSh(tObj)} e ISO ${cercano(ISOS, isoBase * Math.pow(2, -dA))} (movimiento más natural, algo más de ruido).`);
   }
-  if (dlog) tips.push(`En D-Log M se usa ISO base ${isoBase}${expo ? ` y buscas +${expo} EV de exposición` : ''}; por eso el filtro puede cambiar respecto a Normal.`);
+  if (dlog) tips.push(`En ${plano} se usa ISO base ${isoBase}${expo ? ` y buscas +${expo} EV de exposición` : ''}; por eso el filtro puede cambiar respecto a Normal.`);
   if (vivo) {
     if (s.fps !== 60) tips.push(`<b>Para una salida en 1080p 59.94:</b> usa 60 FPS. Con ${s.fps} FPS la imagen puede verse a saltos o la mesa puede quedar sin señal.`);
-    if (dlog) tips.push('<b>En vivo usa Normal:</b> en D-Log M el público vería la imagen plana y gris.');
+    if (dlog) tips.push('<b>En vivo usa Normal:</b> en ' + plano + ' el público vería la imagen plana y gris.');
     tips.push('En vivo no hay edición: ten a mano el filtro siguiente más suave (o quita el ND) y vigila el histograma si pasa una nube o baja el sol.');
   }
   if (s.fps >= 100) tips.push('A 100+ FPS la regla de 180° es menos crítica; prioriza que no quede oscuro.');
@@ -797,7 +851,7 @@ function filasFicha() {
     ...(s.preset === 'vivo' ? [['Salida en vivo', '1080p 59.94', 'Conversor de video']] : []),
     ['Resolución', s.res, ''],
     ['FPS', String(s.fps), ''],
-    ['Perfil de color', u.dlog ? 'D-Log M' : 'Normal', u.dlog && u.expo ? `Exponer +${u.expo} EV` : ''],
+    ['Perfil de color', u.dlog ? logDe(u.drone) : 'Normal', u.dlog && u.expo ? `Exponer +${u.expo} EV` : ''],
     ['ISO', String(u.iso), u.isoCalc !== u.iso && Math.abs(u.isoCalc - u.iso) > 5 ? `calculado ${u.isoCalc}` : ''],
     ['Obturación', '1/' + u.sh, `ideal 1/${2 * s.fps}`]
   ];
@@ -843,7 +897,7 @@ $('btnGuardar').onclick = () => {
   const s = cfg.sel, u = ultimo;
   hist.unshift({
     id: Date.now(), fecha: new Date().toISOString(), thumb: medicion.thumb || null,
-    droneId: u.drone.id, drone: u.drone.nombre, fps: s.fps, res: s.res, perfil: u.dlog ? 'D-Log M' : 'Normal',
+    droneId: u.drone.id, drone: u.drone.nombre, fps: s.fps, res: s.res, perfil: u.dlog ? logDe(u.drone) : 'Normal',
     comp: s.comp, ambiente: AMBIENTES.find(a => a.v === s.comp).t, preset: (PRESETS.find(p => p.id === s.preset) || {}).t || 'Personalizado',
     ev: +u.ev.toFixed(1), filtroMedido, nd: u.nd, iso: u.iso, sh: u.sh, N: u.N, k: u.k,
     gps: medicion.gps || null, fuente: medicion.esDrone ? 'drone' : medicion.fuente, nota: '', resultado: null
@@ -927,7 +981,7 @@ function curvaHist(modo, dlog) {
   return v;
 }
 function renderHist() {
-  const dlog = cfg.sel.perfil === 'dlog';
+  const dlog = cfg.sel.perfil === 'dlog' && logDe(drone()) === 'D-Log M';
   $('chipsHg').innerHTML = Object.entries(HG).map(([k, o]) => `<button class="chip sm ${k === hgModo ? 'on' : ''}" data-h="${k}">${o.t}${k === 'ok' ? (dlog ? ' · D-Log M' : ' · Normal') : ''}</button>`).join('');
   // Dibujo al estilo de la ventana de histograma de DJI Fly: caja oscura, 5 columnas, gráfico gris claro
   const c = $('hgCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height;
@@ -975,17 +1029,22 @@ function renderHist() {
 function pintarSeleccion() {
   const d = drone();
   const s = cfg.sel;
-  $('selDrone').innerHTML = cfg.drones.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('selDrone').innerHTML = '<optgroup label="Mis drones">' + cfg.drones.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('') + '</optgroup>' + opcionesCatalogo();
+  const plano = logDe(d);
+  if (!plano) s.perfil = 'normal';
   $('selDrone').value = d.id;
 
   $('presets').innerHTML = PRESETS.map(p => `<button class="chip ${p.full ? 'full' : ''} ${p.id === s.preset ? 'on' : ''}" data-p="${p.id}">${p.t}</button>`).join('');
   $('vivoCard').classList.toggle('hidden', s.preset !== 'vivo');
   pintarChecklist();
   const pr = PRESETS.find(p => p.id === s.preset);
-  $('hintPreset').textContent = pr ? pr.d : 'Personalizado: ajustaste FPS, perfil o resolución a mano.';
+  $('hintPreset').textContent = (pr ? (plano ? pr.d.replace(/D-Log M/g, plano) : pr.d.replace('; graba en D-Log M para dar color en edición', '').replace('; si hay mucho contraste, considera D-Log M', '')) : 'Personalizado: ajustaste FPS, perfil o resolución a mano.') + (plano ? '' : ' Este drone solo graba en perfil Normal.');
 
-  [...$('segPerfil').children].forEach(b => b.classList.toggle('on', b.dataset.v === s.perfil));
-  $('boxDlog').classList.toggle('hidden', s.perfil !== 'dlog');
+  [...$('segPerfil').children].forEach(b => {
+    b.classList.toggle('on', b.dataset.v === s.perfil);
+    if (b.dataset.v === 'dlog') { b.hidden = !plano; b.textContent = plano || ''; }
+  });
+  $('boxDlog').classList.toggle('hidden', s.perfil !== 'dlog' || plano !== 'D-Log M');
   renderHist();
   $('chipsDlogExp').innerHTML = [0, 0.3, 0.7].map(v => `<button class="chip sm ${v === s.dlogExp ? 'on' : ''}" data-x="${v}">${v ? '+' + v : '0'} EV</button>`).join('');
   $('hintDlogExp').textContent = s.dlogExp
@@ -1024,7 +1083,14 @@ $('chipsMedido').onclick = e => {
   calcular();
 };
 
-$('selDrone').onchange = e => { cfg.sel.drone = e.target.value; cambio(); };
+$('selDrone').onchange = e => {
+  const v = e.target.value;
+  if (v.startsWith('cat:')) {
+    const d = agregarDeCatalogo(v.slice(4));
+    $('hintDrone').textContent = `Agregué ${d.nombre} a tus drones con ND8, ND16, ND32 y ND64 de ejemplo. En Ajustes marca los que tienes.`;
+  } else cfg.sel.drone = v;
+  cambio();
+};
 $('chipsHg').onclick = e => { const b = e.target.closest('[data-h]'); if (b) { hgModo = b.dataset.h; renderHist(); } };
 $('vivoLista').addEventListener('change', e => {
   const i = +e.target.dataset.c; if (isNaN(i)) return;
@@ -1064,13 +1130,14 @@ $('btnHistVolver').onclick = () => { mostrar('principal'); calcular(); };
 
 // ======================= AJUSTES =======================
 function pintarAjustes() {
+  $('selCat').innerHTML = '<option value="">Elegir modelo…</option>' + opcionesCatalogo();
   $('listaDrones').innerHTML = cfg.drones.map((d, i) => `
     <div class="dr" data-i="${i}">
       <div class="dr-top"><input type="text" data-k="nombre" value="${esc(d.nombre)}" aria-label="Nombre del drone" maxlength="40">${cfg.drones.length > 1 ? '<button class="del" data-quitar>Quitar</button>' : ''}</div>
       <div class="f" style="margin-bottom:8px"><label>Aperturas</label><input type="text" data-k="aperturas" value="${d.aperturas.join(', ')}"></div>
       <div class="grid2">
         <div class="f"><label>ISO mínimo Normal</label><input type="number" data-k="isoNormal" value="${d.isoNormal}"></div>
-        <div class="f"><label>ISO mínimo D-Log M</label><input type="number" data-k="isoDlog" value="${d.isoDlog}"></div>
+        ${logDe(d) ? `<div class="f"><label>ISO mínimo ${logDe(d)}</label><input type="number" data-k="isoDlog" value="${d.isoDlog}"></div>` : ''}
       </div>
       <div class="f" style="margin-bottom:8px"><label>Códigos de foto</label><input type="text" data-k="exif" value="${esc(d.exif.join(', '))}" placeholder="se agregan solos"></div>
       <div class="f"><label>Filtros que tengo</label></div>
@@ -1114,6 +1181,11 @@ $('listaDrones').addEventListener('change', e => {
   guardar();
 });
 
+$('selCat').onchange = e => {
+  if (!e.target.value) return;
+  agregarDeCatalogo(e.target.value.slice(4)); guardar(); pintarAjustes();
+  $('listaDrones').lastElementChild.scrollIntoView({ block: 'center' });
+};
 $('btnAgregar').onclick = () => {
   const d = { id: 'u' + Date.now(), nombre: 'Mi drone', aperturas: [2.8], isoNormal: 100, isoDlog: 100, filtros: [8, 16, 32], exif: [] };
   cfg.drones.push(d); cfg.sel.drone = d.id; guardar(); pintarAjustes();
