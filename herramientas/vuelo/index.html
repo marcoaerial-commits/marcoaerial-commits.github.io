@@ -69,7 +69,7 @@ a{color:inherit}
   <div id="instalar"></div>
   <button class="btn" id="gps" type="button">Usar mi ubicación</button>
   <div id="map" role="application" aria-label="Mapa de aeródromos cercanos"></div>
-  <div class="leyenda"><span><i style="background:#ff5c5c"></i>Zona de aeródromo (referencial)</span><span><i style="background:#3ee0a0;border-radius:50%"></i>Tu punto</span><span><i style="background:#8a8a8a;border-radius:50%"></i>Helipuerto</span></div>
+  <div class="leyenda"><span><i style="background:#ff5c5c"></i>Zona de aeródromo (referencial)</span><span><i style="background:#3ee0a0;border-radius:50%"></i>Tu punto</span><span><i style="background:#8a8a8a;border-radius:50%"></i>Helipuerto (al acercar)</span></div>
   <p class="msg" id="msg" role="status">Usa tu GPS o toca el mapa para revisar otro lugar.</p>
 
   <div id="res" hidden>
@@ -122,10 +122,11 @@ function enZona(a, la, lo) {
 }
 const listo = fetch('aerodromos.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   ADS = d;
+  const helis = L.layerGroup(), ver = () => map.getZoom() >= 12 ? helis.addTo(map) : helis.remove();
+  map.on('zoomend', ver); ver();
   const st = { color: '#ff5c5c', weight: 1.5, fillOpacity: .2, interactive: false };
   d.forEach(a => {
-    const pop = `<b>${esc(a[1])}</b>${a[0] ? '<br>' + a[0] + ` · <a href="${DGAC}notam?designador=${a[0]}" target="_blank" rel="noopener">Ver NOTAM</a>` : ''}`;
-    if (a[4]) L.circleMarker([a[2], a[3]], { radius: 4, color: '#555', weight: 1, fillColor: '#8a8a8a', fillOpacity: .9 }).bindPopup(pop).addTo(map);
+    if (a[4]) L.circleMarker([a[2], a[3]], { radius: 4, color: '#555', weight: 1, fillColor: '#8a8a8a', fillOpacity: .9, interactive: false }).addTo(helis);
     else if (a[5].length) a[5].forEach(p => L.polygon(caja(p).esquinas, st).addTo(map));
     else L.circle([a[2], a[3]], { ...st, dashArray: '5 5', radius: (2 + a[6]) * 1000 }).addTo(map);
   });
@@ -173,6 +174,8 @@ function aerodromos(la, lo, prec) {
   if (si) { z.className = 'zona mal'; z.innerHTML = `<b>Estás dentro de la zona de ${esc(si.a[1])}.</b> La norma DAN 151 no permite operar aquí: a menos de 2 km del umbral en la prolongación de la pista, ni a menos de 1 km paralelo a ella.`; }
   else if (qz) { z.className = 'zona ojo'; z.innerHTML = `<b>Podrías estar dentro de la zona de ${esc(qz.a[1])}.</b> No tengo la posición exacta de su pista: confírmala con la DGAC antes de volar.`; }
   else { z.className = 'zona ok'; z.innerHTML = `<b>El punto no cae en las zonas de aeródromo de este mapa.</b> Faltan otras restricciones por revisar, incluidos los NOTAM.${prec > 500 ? ' La precisión de tu GPS es baja: compruébalo en el mapa.' : ''}`; }
+  const h = orden.find(o => o.a[4]);
+  if (h && h.d < 2) z.innerHTML += ` Hay un helipuerto a ${h.d.toFixed(1).replace('.', ',')} km (${esc(h.a[1])}): atento a helicópteros.`;
   const cerca = orden.filter(o => o.a[0] && !o.a[4]).slice(0, 4);
   $('ads').innerHTML = '<p class="msg" style="margin:0 0 4px">Abre los NOTAM oficiales de cada aeródromo. Las horas de un NOTAM están en UTC.</p>' + cerca.map(({ a, d }) =>
     `<div class="ad"><p>${esc(a[1])}</p><small>${a[0]} · a ${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km</small><div><a class="lk p" href="${DGAC}notam?designador=${a[0]}" target="_blank" rel="noopener">Ver NOTAM</a><a class="lk" href="${DGAC}metar/${a[0]}" target="_blank" rel="noopener">METAR</a></div></div>`).join('') +
