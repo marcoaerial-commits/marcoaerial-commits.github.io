@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de filtro ND para drones DJI | MarcoFPV</title>
+<meta name="description" content="Elige una foto y descubre qué filtro ND usar con tu drone, con ISO, obturación y balance de blancos sugeridos. Gratis y sin subir tus fotos.">
+<meta name="theme-color" content="#0f1216">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #14171c; --muted: #6b7280; --line: #e3e6ea;
+    --accent: #f08a24; --accent-text: #1b1206; --ok: #1f9d57; --warn: #c9851a; --bad: #d14343;
+    --chip: #eef0f3; --gold: #b86b00; --gold-bg: rgba(240,138,36,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0f1216; --card: #181c22; --text: #eef1f5; --muted: #8b93a1; --line: #262c35; --chip: #222831; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0f1216; --card: #181c22; --text: #eef1f5; --muted: #8b93a1; --line: #262c35; --chip: #222831; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, system-ui, Roboto, sans-serif; }
+  body { padding-block: 14px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 560px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+  header .acc { display: flex; gap: 8px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .marca { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .marca .logo { height: 44px; width: auto; max-width: 100%; border-radius: 10px; background: #000; display: block; }
+  .marca h1 { font-size: 15px; white-space: nowrap; letter-spacing: .02em; }
+  h1 span { color: var(--accent); }
+  .icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); min-width: 42px; height: 42px; border-radius: 12px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; }
+  .btn { flex: 1; padding: 13px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font-size: 15px; font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.sm { padding: 9px 10px; font-size: 14px; flex: 0 0 auto; }
+  .foto { display: none; gap: 12px; align-items: center; margin-top: 12px; }
+  .foto.show { display: flex; }
+  .foto img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--chip); flex: 0 0 64px; }
+  .foto .d { font-size: 14px; line-height: 1.45; min-width: 0; }
+  .foto .d small { color: var(--muted); display: block; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--gold-bg); color: var(--gold); margin-left: 4px; vertical-align: 1px; }
+  .msg { font-size: 13px; margin-top: 10px; color: var(--muted); line-height: 1.5; }
+  .msg.err { color: var(--bad); }
+  .msg .btn { margin-top: 8px; width: 100%; }
+  details { margin-top: 10px; }
+  summary { font-size: 14px; color: var(--muted); cursor: pointer; padding: 4px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .f label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type=number], input[type=text], select, textarea {
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--chip); color: var(--text); font-size: 16px; font-family: inherit;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font-size: 14px; font-weight: 600; min-width: 48px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .chip.sm { padding: 7px 10px; font-size: 13px; min-width: 0; }
+  .seg { display: flex; background: var(--chip); border-radius: 10px; padding: 3px; border: 1px solid var(--line); }
+  .seg button { flex: 1; padding: 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+  .sub { margin-top: 14px; }
+  .sub .lbl { margin-bottom: 8px; }
+  .presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .presets .full { grid-column: 1 / -1; }
+  .hg-wrap { margin-top: 10px; }
+  .hg-wrap canvas { display: block; width: 100%; height: auto; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+  .chk:last-child { border-bottom: 0; }
+  .chk input { width: 20px; height: 20px; margin: 0; flex: 0 0 20px; accent-color: var(--accent); }
+  .chk.ok span { color: var(--muted); text-decoration: line-through; }
+  .ambientes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .amb { text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .amb small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .amb.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .amb.on small { color: var(--accent-text); opacity: .75; }
+  .amb.full { grid-column: 1 / -1; }
+  .hint { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+  .guia .g { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+  .guia .g b { min-width: 44px; color: var(--accent); }
+  .guia .g:last-child { border-bottom: 0; }
+  .box-dlog { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; line-height: 1.55; }
+  .box-dlog ul { margin: 6px 0 0; padding-left: 18px; }
+  .box-dlog .chips { margin-top: 8px; }
+
+  .aviso { display: none; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; background: var(--gold-bg); color: var(--text); border: 1px solid var(--accent); }
+  .aviso.show { display: block; }
+  .aviso b { color: var(--gold); }
+  .aviso.urg { border-color: var(--bad); background: rgba(209,67,67,.12); }
+  .aviso.urg b { color: var(--bad); }
+
+  .res { text-align: center; padding: 18px 14px; }
+  .res .nd { font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .res .conf { font-size: 15px; margin-top: 10px; font-weight: 600; }
+  .res .estado { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+  .estado.ok { background: rgba(31,157,87,.15); color: var(--ok); }
+  .estado.warn { background: rgba(201,133,26,.16); color: var(--warn); }
+  .estado.bad { background: rgba(209,67,67,.14); color: var(--bad); }
+  .escala { display: flex; gap: 4px; margin: 16px 0 6px; }
+  .escala div { flex: 1; padding: 7px 0; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--chip); color: var(--muted); }
+  .escala div.tengo { color: var(--text); }
+  .escala div.on { background: var(--accent); color: var(--accent-text); }
+  .escala div.no { opacity: .35; text-decoration: line-through; }
+  .tip { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 10px; text-align: left; }
+  .tip.aprende { color: var(--gold); }
+  .vacio { color: var(--muted); font-size: 15px; padding: 26px 10px; text-align: center; }
+
+  .wb-top { display: flex; align-items: center; gap: 14px; }
+  .wb-k { font-size: 40px; font-weight: 800; letter-spacing: -.02em; min-width: 132px; }
+  .wb-bar { flex: 1; height: 12px; border-radius: 6px; position: relative;
+    background: linear-gradient(90deg, #ff9a3c 0%, #ffd9a8 30%, #ffffff 50%, #cfe3ff 72%, #8db8ff 100%); }
+  .wb-bar div { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; background: var(--text); transform: translateX(-2px); transition: left .3s; }
+  .wb-cond { font-size: 15px; font-weight: 600; margin-top: 8px; }
+
+  .ficha { list-style: none; margin: 0; padding: 0; }
+  .ficha li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ficha li:last-child { border-bottom: 0; }
+  .ficha li span:first-child { color: var(--muted); }
+  .ficha li span:last-child { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .ficha li small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .acciones { display: flex; gap: 8px; margin-top: 12px; }
+  textarea.copia { margin-top: 10px; font-size: 13px; min-height: 120px; }
+
+  /* Historial */
+  .h-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .h-item:last-child { border-bottom: 0; }
+  .h-item img, .h-item .sinfoto { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--chip); }
+  .h-item .t { font-size: 15px; font-weight: 700; }
+  .h-item .m { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .h-item .chips { margin-top: 8px; }
+  .h-item input[type=text] { margin-top: 8px; font-size: 14px; padding: 8px 10px; }
+  .h-item .del { margin-top: 8px; background: none; border: 0; color: var(--bad); font-size: 13px; padding: 4px 0; font-weight: 600; }
+  .resumen { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* Ajustes */
+  .panel { display: none; }
+  .panel.show { display: block; }
+  .dr { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .dr:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .dr h3 { margin: 0 0 8px; font-size: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .nota { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+  .hidden { display: none !important; }
+.mfpv-pie{text-align:center;font-size:13px;line-height:2.1;margin-top:22px;color:var(--mut,var(--muted))}.mfpv-pie a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.intro b{color:var(--gold)} .intro ul{margin:8px 0 12px;padding-left:18px;font-size:14px;line-height:1.55}
+.dr-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.dr-top input{font-weight:700}.dr-top .del{background:none;border:0;color:var(--bad);font-size:13px;font-weight:600;padding:8px 0;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca"><img src="data:image/png;base64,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" alt="Marco FPV Aerial Films" class="logo"><h1>Filtro <span>ND</span></h1></div>
+  <div class="acc">
+    <button class="icon-btn" id="btnHist" aria-label="Historial">Historial</button>
+    <button class="icon-btn" id="btnAjustes" aria-label="Ajustes">⚙︎</button>
+  </div>
+</header>
+
+<!-- ===================== PANTALLA PRINCIPAL ===================== -->
+<main id="principal">
+  <section class="card intro hidden" id="intro">
+    <p class="lbl">Antes de empezar</p>
+    <ul>
+      <li><b>Configura tu equipo:</b> en Ajustes elige o agrega tu drone y marca los filtros ND que tienes. Los de ahora son de ejemplo.</li>
+      <li><b>Tus fotos no se suben:</b> se leen en tu propio teléfono. El historial también queda solo ahí.</li>
+      <li><b>Es una guía:</b> confirma siempre la exposición con el histograma de tu drone.</li>
+    </ul>
+    <div class="row"><button class="btn primary" id="btnIntroCfg">Configurar mi equipo</button><button class="btn" id="btnIntroOk">Entendido</button></div>
+  </section>
+  <section class="card">
+    <p class="lbl">1 · Medir la luz</p>
+    <div class="row">
+      <button class="btn primary" id="btnGaleria">Elegir foto</button>
+      <button class="btn" id="btnCamara">Tomar foto</button>
+    </div>
+    <input type="file" id="inGaleria" accept="image/*" class="hidden">
+    <input type="file" id="inCamara" accept="image/*" capture="environment" class="hidden">
+    <div class="foto" id="foto"><img id="fotoImg" alt=""><div class="d" id="fotoDatos"></div></div>
+    <div class="msg" id="msgFoto">Lo más preciso: una foto del drone en automático, sin filtro, pasada al teléfono desde DJI Fly. También sirve una foto del teléfono en 1x. La foto se lee en tu teléfono y no se sube a ningún lado.</div>
+    <div class="sub">
+      <p class="lbl">Filtro puesto al tomar la foto</p>
+      <div class="chips" id="chipsMedido"></div>
+      <div class="hint" id="hintMedido">Si la foto la tomaste con un ND montado, márcalo: la app suma esa luz.</div>
+    </div>
+    <details id="manual">
+      <summary>Ingresar datos a mano</summary>
+      <div class="grid3">
+        <div class="f"><label for="mIso">ISO</label><input type="number" id="mIso" inputmode="numeric" placeholder="ej. 50"></div>
+        <div class="f"><label for="mSh">Obtur. 1/x</label><input type="number" id="mSh" inputmode="numeric" placeholder="ej. 4000"></div>
+        <div class="f"><label for="mAp">f/</label><input type="number" id="mAp" inputmode="decimal" step="0.1" placeholder="ej. 1.8"></div>
+      </div>
+      <div class="grid3">
+        <div class="f"><label for="mEv">o EV directo</label><input type="number" id="mEv" inputmode="decimal" step="0.1" placeholder="ej. 15"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <p class="lbl">2 · Cómo vas a grabar</p>
+    <select id="selDrone" aria-label="Drone"></select>
+    <div class="sub">
+      <p class="lbl">Tipo de toma</p>
+      <div class="presets" id="presets"></div>
+      <div class="hint" id="hintPreset"></div>
+    </div>
+    <div class="sub">
+      <p class="lbl">Perfil de color</p>
+      <div class="seg" id="segPerfil">
+        <button data-v="normal">Normal</button>
+        <button data-v="dlog">D-Log M</button>
+      </div>
+      <div class="box-dlog hidden" id="boxDlog">
+        <b>Exponer en D-Log M</b>
+        <ul>
+          <li>En pantalla se ve plano y algo oscuro: es normal. Juzga con el histograma, no con la imagen.</li>
+          <li>Lleva el histograma hacia la derecha sin que toque el borde: así hay menos ruido al subir el color en edición.</li>
+          <li>Activa el aviso de sobreexposición (cebra) para ver qué zonas se queman.</li>
+          <li>Si falta luz, quita filtro antes de subir el ISO.</li>
+        </ul>
+        <div class="chips" id="chipsDlogExp"></div>
+        <div class="hint" id="hintDlogExp"></div>
+      </div>
+    </div>
+    <div class="sub">
+      <p class="lbl">Resolución</p>
+      <div class="chips" id="chipsRes"></div>
+    </div>
+    <div class="sub">
+      <p class="lbl">FPS</p>
+      <div class="chips" id="chipsFps"></div>
+    </div>
+    <div class="sub" id="wrapAp">
+      <p class="lbl">Apertura</p>
+      <div class="chips" id="chipsAp"></div>
+    </div>
+    <div class="sub">
+      <p class="lbl">¿Dónde vas a grabar?</p>
+      <div class="ambientes" id="ambientes"></div>
+      <div class="hint" id="hintAmb"></div>
+      <details class="guia">
+        <summary>¿Cuándo usar cada uno?</summary>
+        <div id="guiaAmb"></div>
+        <div class="nota">Una foto del teléfono se toma desde el suelo, pero el drone graba desde el aire, donde casi siempre hay más luz (más cielo, reflejos, menos sombra). Cada +1 EV es el doble de luz y equivale a <b>un filtro más fuerte</b> (ND16 → ND32). Con una foto del propio drone usa "Igual que la foto".</div>
+      </details>
+    </div>
+  </section>
+
+  <div class="aviso" id="aviso"></div>
+
+  <section class="card res" id="resultado">
+    <div class="vacio">Elige una foto o ingresa los datos para ver qué filtro usar.</div>
+  </section>
+
+  <section class="card" id="histCard">
+    <p class="lbl">Histograma de referencia (como en DJI Fly)</p>
+    <div class="chips" id="chipsHg"></div>
+    <div class="hg-wrap"><canvas id="hgCanvas" width="640" height="300" aria-label="Ejemplo de histograma"></canvas></div>
+    <div class="hint" id="hgTxt"></div>
+  </section>
+
+  <section class="card" id="wbCard">
+    <p class="lbl">Temperatura de color (balance de blancos)</p>
+    <div class="wb-top">
+      <div class="wb-k" id="wbK">—</div>
+      <div class="wb-bar"><div id="wbMark"></div></div>
+    </div>
+    <div class="wb-cond" id="wbCond"></div>
+    <div class="hint" id="wbTip"></div>
+    <div class="sub">
+      <p class="lbl">Condición de luz</p>
+      <div class="chips" id="chipsLuz"></div>
+    </div>
+    <div class="nota">Fija la temperatura en manual en el drone y no la cambies durante la toma. En Auto puede variar a mitad del video y cuesta más igualar el color en edición.</div>
+  </section>
+
+  <section class="card hidden" id="vivoCard">
+    <p class="lbl">Checklist antes de salir en vivo</p>
+    <div class="hint" id="vivoProg" style="margin:0 0 6px"></div>
+    <div id="vivoLista"></div>
+    <div class="acciones"><button class="btn" id="btnVivoReset">Reiniciar checklist</button></div>
+  </section>
+
+  <section class="card" id="fichaCard">
+    <p class="lbl">Ficha para DJI Fly</p>
+    <div id="ficha"><div class="vacio" style="padding:14px 0">Aparece cuando hay una medición.</div></div>
+    <div class="acciones">
+      <button class="btn" id="btnCopiar">Copiar ficha</button>
+      <button class="btn primary" id="btnGuardar">Guardar en historial</button>
+    </div>
+    <textarea class="copia hidden" id="txtCopia" readonly aria-label="Ficha en texto"></textarea>
+    <div class="msg" id="msgFicha"></div>
+  </section>
+</main>
+
+<!-- ===================== HISTORIAL ===================== -->
+<main id="historial" class="panel">
+  <section class="card">
+    <p class="lbl">Mis mediciones</p>
+    <div class="resumen" id="resumenHist"></div>
+    <div id="listaHist"></div>
+  </section>
+  <div class="row">
+    <button class="btn primary" id="btnHistVolver">Volver</button>
+  </div>
+</main>
+
+<!-- ===================== AJUSTES ===================== -->
+<main id="ajustes" class="panel">
+  <section class="card">
+    <p class="lbl">Mis drones y filtros</p>
+    <div id="listaDrones"></div>
+    <div class="acciones"><button class="btn" id="btnAgregar">+ Agregar otro drone</button></div>
+    <div class="nota">
+      Aperturas: separa con coma si tu cámara tiene apertura variable (ej. 2.8, 4, 5.6, 8, 11).<br>
+      Apertura e ISO mínimo: búscalos en la ficha técnica de tu drone; si agregas uno, cámbialos por los suyos.<br>
+      ISO D-Log M: revisa en tu drone cuál es el ISO mínimo permitido en D-Log M y ajústalo aquí.<br>
+      Códigos de foto: el modelo que el drone escribe en sus fotos. Se agregan solos cuando confirmas una foto.
+    </div>
+  </section>
+  <div class="row">
+    <button class="btn" id="btnReset">Restaurar valores</button>
+    <button class="btn primary" id="btnVolver">Listo</button>
+  </div>
+</main>
+
+<div class="mfpv-pie">Hecho por <a href="/">Marco FPV Aerial Films</a><br>
+<a href="/v-e511a7a5f9c6/">Más herramientas</a> · <a href="/cotizar.html">Cotizar un servicio</a> · <a href="https://www.instagram.com/marco81fpv/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@marcofpvpilot" target="_blank" rel="noopener">TikTok</a></div>
+<!-- Lectura de EXIF: exifr, de Mike Kovařík, licencia MIT · https://github.com/MikeKovarik/exifr -->
+<script>!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define("exifr",["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).exifr={})}(this,(function(e){"use strict";function t(e,t,i){return t in e?Object.defineProperty(e,t,{value:i,enumerable:!0,configurable:!0,writable:!0}):e[t]=i,e}var i="undefined"!=typeof self?self:global;const s="undefined"!=typeof navigator,n=s&&"undefined"==typeof HTMLImageElement,r=!("undefined"==typeof global||"undefined"==typeof process||!process.versions||!process.versions.node),a=i.Buffer,o=i.BigInt,h=!!a,l=e=>u(e)?void 0:e,f=e=>void 0!==e;function u(e){return void 0===e||(e instanceof Map?0===e.size:0===Object.values(e).filter(f).length)}function d(e){let t=new Error(e);throw delete t.stack,t}function c(e){return""===(e=function(e){for(;e.endsWith("\0");)e=e.slice(0,-1);return e}(e).trim())?void 0:e}function g(e){let t=function(e){let t=0;return e.ifd0.enabled&&(t+=1024),e.exif.enabled&&(t+=2048),e.makerNote&&(t+=2048),e.userComment&&(t+=1024),e.gps.enabled&&(t+=512),e.interop.enabled&&(t+=100),e.ifd1.enabled&&(t+=1024),t+2048}(e);return e.jfif.enabled&&(t+=50),e.xmp.enabled&&(t+=2e4),e.iptc.enabled&&(t+=14e3),e.icc.enabled&&(t+=6e3),t}const p=e=>String.fromCharCode.apply(null,e),m="undefined"!=typeof TextDecoder?new TextDecoder("utf-8"):void 0;function y(e){return m?m.decode(e):h?Buffer.from(e).toString("utf8"):decodeURIComponent(escape(p(e)))}class b{static from(e,t){return e instanceof this&&e.le===t?e:new b(e,void 0,void 0,t)}constructor(e,t=0,i,s){if("boolean"==typeof s&&(this.le=s),Array.isArray(e)&&(e=new Uint8Array(e)),0===e)this.byteOffset=0,this.byteLength=0;else if(e instanceof ArrayBuffer){void 0===i&&(i=e.byteLength-t);let s=new DataView(e,t,i);this._swapDataView(s)}else if(e instanceof Uint8Array||e instanceof DataView||e instanceof b){void 0===i&&(i=e.byteLength-t),(t+=e.byteOffset)+i>e.byteOffset+e.byteLength&&d("Creating view outside of available memory in ArrayBuffer");let s=new DataView(e.buffer,t,i);this._swapDataView(s)}else if("number"==typeof e){let t=new DataView(new ArrayBuffer(e));this._swapDataView(t)}else d("Invalid input argument for BufferView: "+e)}_swapArrayBuffer(e){this._swapDataView(new DataView(e))}_swapBuffer(e){this._swapDataView(new DataView(e.buffer,e.byteOffset,e.byteLength))}_swapDataView(e){this.dataView=e,this.buffer=e.buffer,this.byteOffset=e.byteOffset,this.byteLength=e.byteLength}_lengthToEnd(e){return this.byteLength-e}set(e,t,i=b){return e instanceof DataView||e instanceof b?e=new Uint8Array(e.buffer,e.byteOffset,e.byteLength):e instanceof ArrayBuffer&&(e=new Uint8Array(e)),e instanceof Uint8Array||d("BufferView.set(): Invalid data argument."),this.toUint8().set(e,t),new i(this,t,e.byteLength)}subarray(e,t){return t=t||this._lengthToEnd(e),new b(this,e,t)}toUint8(){return new Uint8Array(this.buffer,this.byteOffset,this.byteLength)}getUint8Array(e,t){return new Uint8Array(this.buffer,this.byteOffset+e,t)}getString(e=0,t=this.byteLength){return y(this.getUint8Array(e,t))}getLatin1String(e=0,t=this.byteLength){let i=this.getUint8Array(e,t);return p(i)}getUnicodeString(e=0,t=this.byteLength){const i=[];for(let s=0;s<t&&e+s<this.byteLength;s+=2)i.push(this.getUint16(e+s));return p(i)}getInt8(e){return this.dataView.getInt8(e)}getUint8(e){return this.dataView.getUint8(e)}getInt16(e,t=this.le){return this.dataView.getInt16(e,t)}getInt32(e,t=this.le){return this.dataView.getInt32(e,t)}getUint16(e,t=this.le){return this.dataView.getUint16(e,t)}getUint32(e,t=this.le){return this.dataView.getUint32(e,t)}getFloat32(e,t=this.le){return this.dataView.getFloat32(e,t)}getFloat64(e,t=this.le){return this.dataView.getFloat64(e,t)}getFloat(e,t=this.le){return this.dataView.getFloat32(e,t)}getDouble(e,t=this.le){return this.dataView.getFloat64(e,t)}getUintBytes(e,t,i){switch(t){case 1:return this.getUint8(e,i);case 2:return this.getUint16(e,i);case 4:return this.getUint32(e,i);case 8:return this.getUint64&&this.getUint64(e,i)}}getUint(e,t,i){switch(t){case 8:return this.getUint8(e,i);case 16:return this.getUint16(e,i);case 32:return this.getUint32(e,i);case 64:return this.getUint64&&this.getUint64(e,i)}}toString(e){return this.dataView.toString(e,this.constructor.name)}ensureChunk(){}}function S(e,t){d(`${e} '${t}' was not loaded, try using full build of exifr.`)}class w extends Map{constructor(e){super(),this.kind=e}get(e,t){return this.has(e)||S(this.kind,e),t&&(e in t||function(e,t){d(`Unknown ${e} '${t}'.`)}(this.kind,e),t[e].enabled||S(this.kind,e)),super.get(e)}keyList(){return Array.from(this.keys())}}var k=new w("file parser"),v=new w("segment parser"),O=new w("file reader");let x=i.fetch;const C="Invalid input argument";function P(e,t){return(i=e).startsWith("data:")||i.length>1e4?U(e,t,"base64"):r&&e.includes("://")?A(e,t,"url",B):r?U(e,t,"fs"):s?A(e,t,"url",B):void d(C);var i}async function A(e,t,i,s){return O.has(i)?U(e,t,i):s?async function(e,t){let i=await t(e);return new b(i)}(e,s):void d(`Parser ${i} is not loaded`)}async function U(e,t,i){let s=new(O.get(i))(e,t);return await s.read(),s}const B=e=>x(e).then((e=>e.arrayBuffer())),I=e=>new Promise(((t,i)=>{let s=new FileReader;s.onloadend=()=>t(s.result||new ArrayBuffer),s.onerror=i,s.readAsArrayBuffer(e)}));class F extends Map{get tagKeys(){return this.allKeys||(this.allKeys=Array.from(this.keys())),this.allKeys}get tagValues(){return this.allValues||(this.allValues=Array.from(this.values())),this.allValues}}function L(e,t,i){let s=new F;for(let[e,t]of i)s.set(e,t);if(Array.isArray(t))for(let i of t)e.set(i,s);else e.set(t,s);return s}function D(e,t,i){let s,n=e.get(t);for(s of i)n.set(s[0],s[1])}const T=new Map,z=new Map,N=new Map,V=37500,M=37510,E=33723,R=34675,j=34665,G=34853,_=40965,H=["chunked","firstChunkSize","firstChunkSizeNode","firstChunkSizeBrowser","chunkSize","chunkLimit"],W=["jfif","xmp","icc","iptc","ihdr"],$=["tiff",...W],K=["ifd0","ifd1","exif","gps","interop"],X=[...$,...K],Y=["makerNote","userComment"],q=["translateKeys","translateValues","reviveValues","multiSegment"],J=[...q,"sanitize","mergeOutput","silentErrors"];class Z{get translate(){return this.translateKeys||this.translateValues||this.reviveValues}}class Q extends Z{get needed(){return this.enabled||this.deps.size>0}constructor(e,i,s,n){if(super(),t(this,"enabled",!1),t(this,"skip",new Set),t(this,"pick",new Set),t(this,"deps",new Set),t(this,"translateKeys",!1),t(this,"translateValues",!1),t(this,"reviveValues",!1),this.key=e,this.enabled=i,this.parse=this.enabled,this.applyInheritables(n),this.canBeFiltered=K.includes(e),this.canBeFiltered&&(this.dict=T.get(e)),void 0!==s)if(Array.isArray(s))this.parse=this.enabled=!0,this.canBeFiltered&&s.length>0&&this.translateTagSet(s,this.pick);else if("object"==typeof s){if(this.enabled=!0,this.parse=!1!==s.parse,this.canBeFiltered){let{pick:e,skip:t}=s;e&&e.length>0&&this.translateTagSet(e,this.pick),t&&t.length>0&&this.translateTagSet(t,this.skip)}this.applyInheritables(s)}else!0===s||!1===s?this.parse=this.enabled=s:d(`Invalid options argument: ${s}`)}applyInheritables(e){let t,i;for(t of q)i=e[t],void 0!==i&&(this[t]=i)}translateTagSet(e,t){if(this.dict){let i,s,{tagKeys:n,tagValues:r}=this.dict;for(i of e)"string"==typeof i?(s=r.indexOf(i),-1===s&&(s=n.indexOf(Number(i))),-1!==s&&t.add(Number(n[s]))):t.add(i)}else for(let i of e)t.add(i)}finalizeFilters(){!this.enabled&&this.deps.size>0?(this.enabled=!0,re(this.pick,this.deps)):this.enabled&&this.pick.size>0&&re(this.pick,this.deps)}}var ee={jfif:!1,tiff:!0,xmp:!1,icc:!1,iptc:!1,ifd0:!0,ifd1:!1,exif:!0,gps:!0,interop:!1,ihdr:void 0,makerNote:!1,userComment:!1,multiSegment:!1,skip:[],pick:[],translateKeys:!0,translateValues:!0,reviveValues:!0,sanitize:!0,mergeOutput:!0,silentErrors:!0,chunked:!0,firstChunkSize:void 0,firstChunkSizeNode:512,firstChunkSizeBrowser:65536,chunkSize:65536,chunkLimit:5},te=new Map;class ie extends Z{static useCached(e){let t=te.get(e);return void 0!==t||(t=new this(e),te.set(e,t)),t}constructor(e){super(),!0===e?this.setupFromTrue():void 0===e?this.setupFromUndefined():Array.isArray(e)?this.setupFromArray(e):"object"==typeof e?this.setupFromObject(e):d(`Invalid options argument ${e}`),void 0===this.firstChunkSize&&(this.firstChunkSize=s?this.firstChunkSizeBrowser:this.firstChunkSizeNode),this.mergeOutput&&(this.ifd1.enabled=!1),this.filterNestedSegmentTags(),this.traverseTiffDependencyTree(),this.checkLoadedPlugins()}setupFromUndefined(){let e;for(e of H)this[e]=ee[e];for(e of J)this[e]=ee[e];for(e of Y)this[e]=ee[e];for(e of X)this[e]=new Q(e,ee[e],void 0,this)}setupFromTrue(){let e;for(e of H)this[e]=ee[e];for(e of J)this[e]=ee[e];for(e of Y)this[e]=!0;for(e of X)this[e]=new Q(e,!0,void 0,this)}setupFromArray(e){let t;for(t of H)this[t]=ee[t];for(t of J)this[t]=ee[t];for(t of Y)this[t]=ee[t];for(t of X)this[t]=new Q(t,!1,void 0,this);this.setupGlobalFilters(e,void 0,K)}setupFromObject(e){let t;for(t of(K.ifd0=K.ifd0||K.image,K.ifd1=K.ifd1||K.thumbnail,Object.assign(this,e),H))this[t]=ne(e[t],ee[t]);for(t of J)this[t]=ne(e[t],ee[t]);for(t of Y)this[t]=ne(e[t],ee[t]);for(t of $)this[t]=new Q(t,ee[t],e[t],this);for(t of K)this[t]=new Q(t,ee[t],e[t],this.tiff);this.setupGlobalFilters(e.pick,e.skip,K,X),!0===e.tiff?this.batchEnableWithBool(K,!0):!1===e.tiff?this.batchEnableWithUserValue(K,e):Array.isArray(e.tiff)?this.setupGlobalFilters(e.tiff,void 0,K):"object"==typeof e.tiff&&this.setupGlobalFilters(e.tiff.pick,e.tiff.skip,K)}batchEnableWithBool(e,t){for(let i of e)this[i].enabled=t}batchEnableWithUserValue(e,t){for(let i of e){let e=t[i];this[i].enabled=!1!==e&&void 0!==e}}setupGlobalFilters(e,t,i,s=i){if(e&&e.length){for(let e of s)this[e].enabled=!1;let t=se(e,i);for(let[e,i]of t)re(this[e].pick,i),this[e].enabled=!0}else if(t&&t.length){let e=se(t,i);for(let[t,i]of e)re(this[t].skip,i)}}filterNestedSegmentTags(){let{ifd0:e,exif:t,xmp:i,iptc:s,icc:n}=this;this.makerNote?t.deps.add(V):t.skip.add(V),this.userComment?t.deps.add(M):t.skip.add(M),i.enabled||e.skip.add(700),s.enabled||e.skip.add(E),n.enabled||e.skip.add(R)}traverseTiffDependencyTree(){let{ifd0:e,exif:t,gps:i,interop:s}=this;s.needed&&(t.deps.add(_),e.deps.add(_)),t.needed&&e.deps.add(j),i.needed&&e.deps.add(G),this.tiff.enabled=K.some((e=>!0===this[e].enabled))||this.makerNote||this.userComment;for(let e of K)this[e].finalizeFilters()}get onlyTiff(){return!W.map((e=>this[e].enabled)).some((e=>!0===e))&&this.tiff.enabled}checkLoadedPlugins(){for(let e of $)this[e].enabled&&!v.has(e)&&S("segment parser",e)}}function se(e,t){let i,s,n,r,a=[];for(n of t){for(r of(i=T.get(n),s=[],i))(e.includes(r[0])||e.includes(r[1]))&&s.push(r[0]);s.length&&a.push([n,s])}return a}function ne(e,t){return void 0!==e?e:void 0!==t?t:void 0}function re(e,t){for(let i of t)e.add(i)}t(ie,"default",ee);class ae{constructor(e){t(this,"parsers",{}),t(this,"output",{}),t(this,"errors",[]),t(this,"pushToErrors",(e=>this.errors.push(e))),this.options=ie.useCached(e)}async read(e){this.file=await function(e,t){return"string"==typeof e?P(e,t):s&&!n&&e instanceof HTMLImageElement?P(e.src,t):e instanceof Uint8Array||e instanceof ArrayBuffer||e instanceof DataView?new b(e):s&&e instanceof Blob?A(e,t,"blob",I):void d(C)}(e,this.options)}setup(){if(this.fileParser)return;let{file:e}=this,t=e.getUint16(0);for(let[i,s]of k)if(s.canHandle(e,t))return this.fileParser=new s(this.options,this.file,this.parsers),e[i]=!0;this.file.close&&this.file.close(),d("Unknown file format")}async parse(){let{output:e,errors:t}=this;return this.setup(),this.options.silentErrors?(await this.executeParsers().catch(this.pushToErrors),t.push(...this.fileParser.errors)):await this.executeParsers(),this.file.close&&this.file.close(),this.options.silentErrors&&t.length>0&&(e.errors=t),l(e)}async executeParsers(){let{output:e}=this;await this.fileParser.parse();let t=Object.values(this.parsers).map((async t=>{let i=await t.parse();t.assignToOutput(e,i)}));this.options.silentErrors&&(t=t.map((e=>e.catch(this.pushToErrors)))),await Promise.all(t)}async extractThumbnail(){this.setup();let{options:e,file:t}=this,i=v.get("tiff",e);var s;if(t.tiff?s={start:0,type:"tiff"}:t.jpeg&&(s=await this.fileParser.getOrFindSegment("tiff")),void 0===s)return;let n=await this.fileParser.ensureSegmentChunk(s),r=this.parsers.tiff=new i(n,e,t),a=await r.extractThumbnail();return t.close&&t.close(),a}}async function oe(e,t){let i=new ae(t);return await i.read(e),i.parse()}var he=Object.freeze({__proto__:null,parse:oe,Exifr:ae,fileParsers:k,segmentParsers:v,fileReaders:O,tagKeys:T,tagValues:z,tagRevivers:N,createDictionary:L,extendDictionary:D,fetchUrlAsArrayBuffer:B,readBlobAsArrayBuffer:I,chunkedProps:H,otherSegments:W,segments:$,tiffBlocks:K,segmentsAndBlocks:X,tiffExtractables:Y,inheritables:q,allFormatters:J,Options:ie});class le{constructor(e,i,s){t(this,"errors",[]),t(this,"ensureSegmentChunk",(async e=>{let t=e.start,i=e.size||65536;if(this.file.chunked)if(this.file.available(t,i))e.chunk=this.file.subarray(t,i);else try{e.chunk=await this.file.readChunk(t,i)}catch(t){d(`Couldn't read segment: ${JSON.stringify(e)}. ${t.message}`)}else this.file.byteLength>t+i?e.chunk=this.file.subarray(t,i):void 0===e.size?e.chunk=this.file.subarray(t):d("Segment unreachable: "+JSON.stringify(e));return e.chunk})),this.extendOptions&&this.extendOptions(e),this.options=e,this.file=i,this.parsers=s}injectSegment(e,t){this.options[e].enabled&&this.createParser(e,t)}createParser(e,t){let i=new(v.get(e))(t,this.options,this.file);return this.parsers[e]=i}createParsers(e){for(let t of e){let{type:e,chunk:i}=t,s=this.options[e];if(s&&s.enabled){let t=this.parsers[e];t&&t.append||t||this.createParser(e,i)}}}async readSegments(e){let t=e.map(this.ensureSegmentChunk);await Promise.all(t)}}class fe{static findPosition(e,t){let i=e.getUint16(t+2)+2,s="function"==typeof this.headerLength?this.headerLength(e,t,i):this.headerLength,n=t+s,r=i-s;return{offset:t,length:i,headerLength:s,start:n,size:r,end:n+r}}static parse(e,t={}){return new this(e,new ie({[this.type]:t}),e).parse()}normalizeInput(e){return e instanceof b?e:new b(e)}constructor(e,i={},s){t(this,"errors",[]),t(this,"raw",new Map),t(this,"handleError",(e=>{if(!this.options.silentErrors)throw e;this.errors.push(e.message)})),this.chunk=this.normalizeInput(e),this.file=s,this.type=this.constructor.type,this.globalOptions=this.options=i,this.localOptions=i[this.type],this.canTranslate=this.localOptions&&this.localOptions.translate}translate(){this.canTranslate&&(this.translated=this.translateBlock(this.raw,this.type))}get output(){return this.translated?this.translated:this.raw?Object.fromEntries(this.raw):void 0}translateBlock(e,t){let i=N.get(t),s=z.get(t),n=T.get(t),r=this.options[t],a=r.reviveValues&&!!i,o=r.translateValues&&!!s,h=r.translateKeys&&!!n,l={};for(let[t,r]of e)a&&i.has(t)?r=i.get(t)(r):o&&s.has(t)&&(r=this.translateValue(r,s.get(t))),h&&n.has(t)&&(t=n.get(t)||t),l[t]=r;return l}translateValue(e,t){return t[e]||t.DEFAULT||e}assignToOutput(e,t){this.assignObjectToOutput(e,this.constructor.type,t)}assignObjectToOutput(e,t,i){if(this.globalOptions.mergeOutput)return Object.assign(e,i);e[t]?Object.assign(e[t],i):e[t]=i}}t(fe,"headerLength",4),t(fe,"type",void 0),t(fe,"multiSegment",!1),t(fe,"canHandle",(()=>!1));function ue(e){return 192===e||194===e||196===e||219===e||221===e||218===e||254===e}function de(e){return e>=224&&e<=239}function ce(e,t,i){for(let[s,n]of v)if(n.canHandle(e,t,i))return s}class ge extends le{constructor(...e){super(...e),t(this,"appSegments",[]),t(this,"jpegSegments",[]),t(this,"unknownSegments",[])}static canHandle(e,t){return 65496===t}async parse(){await this.findAppSegments(),await this.readSegments(this.appSegments),this.mergeMultiSegments(),this.createParsers(this.mergedAppSegments||this.appSegments)}setupSegmentFinderArgs(e){!0===e?(this.findAll=!0,this.wanted=new Set(v.keyList())):(e=void 0===e?v.keyList().filter((e=>this.options[e].enabled)):e.filter((e=>this.options[e].enabled&&v.has(e))),this.findAll=!1,this.remaining=new Set(e),this.wanted=new Set(e)),this.unfinishedMultiSegment=!1}async findAppSegments(e=0,t){this.setupSegmentFinderArgs(t);let{file:i,findAll:s,wanted:n,remaining:r}=this;if(!s&&this.file.chunked&&(s=Array.from(n).some((e=>{let t=v.get(e),i=this.options[e];return t.multiSegment&&i.multiSegment})),s&&await this.file.readWhole()),e=this.findAppSegmentsInRange(e,i.byteLength),!this.options.onlyTiff&&i.chunked){let t=!1;for(;r.size>0&&!t&&(i.canReadNextChunk||this.unfinishedMultiSegment);){let{nextChunkOffset:s}=i,n=this.appSegments.some((e=>!this.file.available(e.offset||e.start,e.length||e.size)));if(t=e>s&&!n?!await i.readNextChunk(e):!await i.readNextChunk(s),void 0===(e=this.findAppSegmentsInRange(e,i.byteLength)))return}}}findAppSegmentsInRange(e,t){t-=2;let i,s,n,r,a,o,{file:h,findAll:l,wanted:f,remaining:u,options:d}=this;for(;e<t;e++)if(255===h.getUint8(e))if(i=h.getUint8(e+1),de(i)){if(s=h.getUint16(e+2),n=ce(h,e,s),n&&f.has(n)&&(r=v.get(n),a=r.findPosition(h,e),o=d[n],a.type=n,this.appSegments.push(a),!l&&(r.multiSegment&&o.multiSegment?(this.unfinishedMultiSegment=a.chunkNumber<a.chunkCount,this.unfinishedMultiSegment||u.delete(n)):u.delete(n),0===u.size)))break;d.recordUnknownSegments&&(a=fe.findPosition(h,e),a.marker=i,this.unknownSegments.push(a)),e+=s+1}else if(ue(i)){if(s=h.getUint16(e+2),218===i&&!1!==d.stopAfterSos)return;d.recordJpegSegments&&this.jpegSegments.push({offset:e,length:s,marker:i}),e+=s+1}return e}mergeMultiSegments(){if(!this.appSegments.some((e=>e.multiSegment)))return;let e=function(e,t){let i,s,n,r=new Map;for(let a=0;a<e.length;a++)i=e[a],s=i[t],r.has(s)?n=r.get(s):r.set(s,n=[]),n.push(i);return Array.from(r)}(this.appSegments,"type");this.mergedAppSegments=e.map((([e,t])=>{let i=v.get(e,this.options);if(i.handleMultiSegments){return{type:e,chunk:i.handleMultiSegments(t)}}return t[0]}))}getSegment(e){return this.appSegments.find((t=>t.type===e))}async getOrFindSegment(e){let t=this.getSegment(e);return void 0===t&&(await this.findAppSegments(0,[e]),t=this.getSegment(e)),t}}t(ge,"type","jpeg"),k.set("jpeg",ge);const pe=[void 0,1,1,2,4,8,1,1,2,4,8,4,8,4];class me extends fe{parseHeader(){var e=this.chunk.getUint16();18761===e?this.le=!0:19789===e&&(this.le=!1),this.chunk.le=this.le,this.headerParsed=!0}parseTags(e,t,i=new Map){let{pick:s,skip:n}=this.options[t];s=new Set(s);let r=s.size>0,a=0===n.size,o=this.chunk.getUint16(e);e+=2;for(let h=0;h<o;h++){let o=this.chunk.getUint16(e);if(r){if(s.has(o)&&(i.set(o,this.parseTag(e,o,t)),s.delete(o),0===s.size))break}else!a&&n.has(o)||i.set(o,this.parseTag(e,o,t));e+=12}return i}parseTag(e,t,i){let{chunk:s}=this,n=s.getUint16(e+2),r=s.getUint32(e+4),a=pe[n];if(a*r<=4?e+=8:e=s.getUint32(e+8),(n<1||n>13)&&d(`Invalid TIFF value type. block: ${i.toUpperCase()}, tag: ${t.toString(16)}, type: ${n}, offset ${e}`),e>s.byteLength&&d(`Invalid TIFF value offset. block: ${i.toUpperCase()}, tag: ${t.toString(16)}, type: ${n}, offset ${e} is outside of chunk size ${s.byteLength}`),1===n)return s.getUint8Array(e,r);if(2===n)return c(s.getString(e,r));if(7===n)return s.getUint8Array(e,r);if(1===r)return this.parseTagValue(n,e);{let t=new(function(e){switch(e){case 1:return Uint8Array;case 3:return Uint16Array;case 4:return Uint32Array;case 5:return Array;case 6:return Int8Array;case 8:return Int16Array;case 9:return Int32Array;case 10:return Array;case 11:return Float32Array;case 12:return Float64Array;default:return Array}}(n))(r),i=a;for(let s=0;s<r;s++)t[s]=this.parseTagValue(n,e),e+=i;return t}}parseTagValue(e,t){let{chunk:i}=this;switch(e){case 1:return i.getUint8(t);case 3:return i.getUint16(t);case 4:return i.getUint32(t);case 5:return i.getUint32(t)/i.getUint32(t+4);case 6:return i.getInt8(t);case 8:return i.getInt16(t);case 9:return i.getInt32(t);case 10:return i.getInt32(t)/i.getInt32(t+4);case 11:return i.getFloat(t);case 12:return i.getDouble(t);case 13:return i.getUint32(t);default:d(`Invalid tiff type ${e}`)}}}class ye extends me{static canHandle(e,t){return 225===e.getUint8(t+1)&&1165519206===e.getUint32(t+4)&&0===e.getUint16(t+8)}async parse(){this.parseHeader();let{options:e}=this;return e.ifd0.enabled&&await this.parseIfd0Block(),e.exif.enabled&&await this.safeParse("parseExifBlock"),e.gps.enabled&&await this.safeParse("parseGpsBlock"),e.interop.enabled&&await this.safeParse("parseInteropBlock"),e.ifd1.enabled&&await this.safeParse("parseThumbnailBlock"),this.createOutput()}safeParse(e){let t=this[e]();return void 0!==t.catch&&(t=t.catch(this.handleError)),t}findIfd0Offset(){void 0===this.ifd0Offset&&(this.ifd0Offset=this.chunk.getUint32(4))}findIfd1Offset(){if(void 0===this.ifd1Offset){this.findIfd0Offset();let e=this.chunk.getUint16(this.ifd0Offset),t=this.ifd0Offset+2+12*e;this.ifd1Offset=this.chunk.getUint32(t)}}parseBlock(e,t){let i=new Map;return this[t]=i,this.parseTags(e,t,i),i}async parseIfd0Block(){if(this.ifd0)return;let{file:e}=this;this.findIfd0Offset(),this.ifd0Offset<8&&d("Malformed EXIF data"),!e.chunked&&this.ifd0Offset>e.byteLength&&d(`IFD0 offset points to outside of file.\nthis.ifd0Offset: ${this.ifd0Offset}, file.byteLength: ${e.byteLength}`),e.tiff&&await e.ensureChunk(this.ifd0Offset,g(this.options));let t=this.parseBlock(this.ifd0Offset,"ifd0");return 0!==t.size?(this.exifOffset=t.get(j),this.interopOffset=t.get(_),this.gpsOffset=t.get(G),this.xmp=t.get(700),this.iptc=t.get(E),this.icc=t.get(R),this.options.sanitize&&(t.delete(j),t.delete(_),t.delete(G),t.delete(700),t.delete(E),t.delete(R)),t):void 0}async parseExifBlock(){if(this.exif)return;if(this.ifd0||await this.parseIfd0Block(),void 0===this.exifOffset)return;this.file.tiff&&await this.file.ensureChunk(this.exifOffset,g(this.options));let e=this.parseBlock(this.exifOffset,"exif");return this.interopOffset||(this.interopOffset=e.get(_)),this.makerNote=e.get(V),this.userComment=e.get(M),this.options.sanitize&&(e.delete(_),e.delete(V),e.delete(M)),this.unpack(e,41728),this.unpack(e,41729),e}unpack(e,t){let i=e.get(t);i&&1===i.length&&e.set(t,i[0])}async parseGpsBlock(){if(this.gps)return;if(this.ifd0||await this.parseIfd0Block(),void 0===this.gpsOffset)return;let e=this.parseBlock(this.gpsOffset,"gps");return e&&e.has(2)&&e.has(4)&&(e.set("latitude",be(...e.get(2),e.get(1))),e.set("longitude",be(...e.get(4),e.get(3)))),e}async parseInteropBlock(){if(!this.interop&&(this.ifd0||await this.parseIfd0Block(),void 0!==this.interopOffset||this.exif||await this.parseExifBlock(),void 0!==this.interopOffset))return this.parseBlock(this.interopOffset,"interop")}async parseThumbnailBlock(e=!1){if(!this.ifd1&&!this.ifd1Parsed&&(!this.options.mergeOutput||e))return this.findIfd1Offset(),this.ifd1Offset>0&&(this.parseBlock(this.ifd1Offset,"ifd1"),this.ifd1Parsed=!0),this.ifd1}async extractThumbnail(){if(this.headerParsed||this.parseHeader(),this.ifd1Parsed||await this.parseThumbnailBlock(!0),void 0===this.ifd1)return;let e=this.ifd1.get(513),t=this.ifd1.get(514);return this.chunk.getUint8Array(e,t)}get image(){return this.ifd0}get thumbnail(){return this.ifd1}createOutput(){let e,t,i,s={};for(t of K)if(e=this[t],!u(e))if(i=this.canTranslate?this.translateBlock(e,t):Object.fromEntries(e),this.options.mergeOutput){if("ifd1"===t)continue;Object.assign(s,i)}else s[t]=i;return this.makerNote&&(s.makerNote=this.makerNote),this.userComment&&(s.userComment=this.userComment),s}assignToOutput(e,t){if(this.globalOptions.mergeOutput)Object.assign(e,t);else for(let[i,s]of Object.entries(t))this.assignObjectToOutput(e,i,s)}}function be(e,t,i,s){var n=e+t/60+i/3600;return"S"!==s&&"W"!==s||(n*=-1),n}t(ye,"type","tiff"),t(ye,"headerLength",10),v.set("tiff",ye);var Se=Object.freeze({__proto__:null,default:he,Exifr:ae,fileParsers:k,segmentParsers:v,fileReaders:O,tagKeys:T,tagValues:z,tagRevivers:N,createDictionary:L,extendDictionary:D,fetchUrlAsArrayBuffer:B,readBlobAsArrayBuffer:I,chunkedProps:H,otherSegments:W,segments:$,tiffBlocks:K,segmentsAndBlocks:X,tiffExtractables:Y,inheritables:q,allFormatters:J,Options:ie,parse:oe});const we={ifd0:!1,ifd1:!1,exif:!1,gps:!1,interop:!1,sanitize:!1,reviveValues:!0,translateKeys:!1,translateValues:!1,mergeOutput:!1},ke=Object.assign({},we,{firstChunkSize:4e4,gps:[1,2,3,4]});async function ve(e){let t=new ae(ke);await t.read(e);let i=await t.parse();if(i&&i.gps){let{latitude:e,longitude:t}=i.gps;return{latitude:e,longitude:t}}}const Oe=Object.assign({},we,{tiff:!1,ifd1:!0,mergeOutput:!1});async function xe(e){let t=new ae(Oe);await t.read(e);let i=await t.extractThumbnail();return i&&h?a.from(i):i}async function Ce(e){let t=await this.thumbnail(e);if(void 0!==t){let e=new Blob([t]);return URL.createObjectURL(e)}}const Pe=Object.assign({},we,{firstChunkSize:4e4,ifd0:[274]});async function Ae(e){let t=new ae(Pe);await t.read(e);let i=await t.parse();if(i&&i.ifd0)return i.ifd0[274]}const Ue=Object.freeze({1:{dimensionSwapped:!1,scaleX:1,scaleY:1,deg:0,rad:0},2:{dimensionSwapped:!1,scaleX:-1,scaleY:1,deg:0,rad:0},3:{dimensionSwapped:!1,scaleX:1,scaleY:1,deg:180,rad:180*Math.PI/180},4:{dimensionSwapped:!1,scaleX:-1,scaleY:1,deg:180,rad:180*Math.PI/180},5:{dimensionSwapped:!0,scaleX:1,scaleY:-1,deg:90,rad:90*Math.PI/180},6:{dimensionSwapped:!0,scaleX:1,scaleY:1,deg:90,rad:90*Math.PI/180},7:{dimensionSwapped:!0,scaleX:1,scaleY:-1,deg:270,rad:270*Math.PI/180},8:{dimensionSwapped:!0,scaleX:1,scaleY:1,deg:270,rad:270*Math.PI/180}});if(e.rotateCanvas=!0,e.rotateCss=!0,"object"==typeof navigator){let t=navigator.userAgent;if(t.includes("iPad")||t.includes("iPhone")){let i=t.match(/OS (\d+)_(\d+)/);if(i){let[,t,s]=i,n=Number(t)+.1*Number(s);e.rotateCanvas=n<13.4,e.rotateCss=!1}}else if(t.includes("OS X 10")){let[,i]=t.match(/OS X 10[_.](\d+)/);e.rotateCanvas=e.rotateCss=Number(i)<15}if(t.includes("Chrome/")){let[,i]=t.match(/Chrome\/(\d+)/);e.rotateCanvas=e.rotateCss=Number(i)<81}else if(t.includes("Firefox/")){let[,i]=t.match(/Firefox\/(\d+)/);e.rotateCanvas=e.rotateCss=Number(i)<77}}async function Be(t){let i=await Ae(t);return Object.assign({canvas:e.rotateCanvas,css:e.rotateCss},Ue[i])}class Ie extends b{constructor(...e){super(...e),t(this,"ranges",new Fe),0!==this.byteLength&&this.ranges.add(0,this.byteLength)}_tryExtend(e,t,i){if(0===e&&0===this.byteLength&&i){let e=new DataView(i.buffer||i,i.byteOffset,i.byteLength);this._swapDataView(e)}else{let i=e+t;if(i>this.byteLength){let{dataView:e}=this._extend(i);this._swapDataView(e)}}}_extend(e){let t;t=h?a.allocUnsafe(e):new Uint8Array(e);let i=new DataView(t.buffer,t.byteOffset,t.byteLength);return t.set(new Uint8Array(this.buffer,this.byteOffset,this.byteLength),0),{uintView:t,dataView:i}}subarray(e,t,i=!1){return t=t||this._lengthToEnd(e),i&&this._tryExtend(e,t),this.ranges.add(e,t),super.subarray(e,t)}set(e,t,i=!1){i&&this._tryExtend(t,e.byteLength,e);let s=super.set(e,t);return this.ranges.add(t,s.byteLength),s}async ensureChunk(e,t){this.chunked&&(this.ranges.available(e,t)||await this.readChunk(e,t))}available(e,t){return this.ranges.available(e,t)}}class Fe{constructor(){t(this,"list",[])}get length(){return this.list.length}add(e,t,i=0){let s=e+t,n=this.list.filter((t=>Le(e,t.offset,s)||Le(e,t.end,s)));if(n.length>0){e=Math.min(e,...n.map((e=>e.offset))),s=Math.max(s,...n.map((e=>e.end))),t=s-e;let i=n.shift();i.offset=e,i.length=t,i.end=s,this.list=this.list.filter((e=>!n.includes(e)))}else this.list.push({offset:e,length:t,end:s})}available(e,t){let i=e+t;return this.list.some((t=>t.offset<=e&&i<=t.end))}}function Le(e,t,i){return e<=t&&t<=i}class De extends Ie{constructor(e,i){super(0),t(this,"chunksRead",0),this.input=e,this.options=i}async readWhole(){this.chunked=!1,await this.readChunk(this.nextChunkOffset)}async readChunked(){this.chunked=!0,await this.readChunk(0,this.options.firstChunkSize)}async readNextChunk(e=this.nextChunkOffset){if(this.fullyRead)return this.chunksRead++,!1;let t=this.options.chunkSize,i=await this.readChunk(e,t);return!!i&&i.byteLength===t}async readChunk(e,t){if(this.chunksRead++,0!==(t=this.safeWrapAddress(e,t)))return this._readChunk(e,t)}safeWrapAddress(e,t){return void 0!==this.size&&e+t>this.size?Math.max(0,this.size-e):t}get nextChunkOffset(){if(0!==this.ranges.list.length)return this.ranges.list[0].length}get canReadNextChunk(){return this.chunksRead<this.options.chunkLimit}get fullyRead(){return void 0!==this.size&&this.nextChunkOffset===this.size}read(){return this.options.chunked?this.readChunked():this.readWhole()}close(){}}O.set("blob",class extends De{async readWhole(){this.chunked=!1;let e=await I(this.input);this._swapArrayBuffer(e)}readChunked(){return this.chunked=!0,this.size=this.input.size,super.readChunked()}async _readChunk(e,t){let i=t?e+t:void 0,s=this.input.slice(e,i),n=await I(s);return this.set(n,e,!0)}});var Te=Object.freeze({__proto__:null,default:Se,Exifr:ae,fileParsers:k,segmentParsers:v,fileReaders:O,tagKeys:T,tagValues:z,tagRevivers:N,createDictionary:L,extendDictionary:D,fetchUrlAsArrayBuffer:B,readBlobAsArrayBuffer:I,chunkedProps:H,otherSegments:W,segments:$,tiffBlocks:K,segmentsAndBlocks:X,tiffExtractables:Y,inheritables:q,allFormatters:J,Options:ie,parse:oe,gpsOnlyOptions:ke,gps:ve,thumbnailOnlyOptions:Oe,thumbnail:xe,thumbnailUrl:Ce,orientationOnlyOptions:Pe,orientation:Ae,rotations:Ue,get rotateCanvas(){return e.rotateCanvas},get rotateCss(){return e.rotateCss},rotation:Be});O.set("url",class extends De{async readWhole(){this.chunked=!1;let e=await B(this.input);e instanceof ArrayBuffer?this._swapArrayBuffer(e):e instanceof Uint8Array&&this._swapBuffer(e)}async _readChunk(e,t){let i=t?e+t-1:void 0,s=this.options.httpHeaders||{};(e||i)&&(s.range=`bytes=${[e,i].join("-")}`);let n=await x(this.input,{headers:s}),r=await n.arrayBuffer(),a=r.byteLength;if(416!==n.status)return a!==t&&(this.size=e+a),this.set(r,e,!0)}});b.prototype.getUint64=function(e){let t=this.getUint32(e),i=this.getUint32(e+4);return t<1048575?t<<32|i:void 0!==typeof o?(console.warn("Using BigInt because of type 64uint but JS can only handle 53b numbers."),o(t)<<o(32)|o(i)):void d("Trying to read 64b value but JS can only handle 53b numbers.")};class ze extends le{parseBoxes(e=0){let t=[];for(;e<this.file.byteLength-4;){let i=this.parseBoxHead(e);if(t.push(i),0===i.length)break;e+=i.length}return t}parseSubBoxes(e){e.boxes=this.parseBoxes(e.start)}findBox(e,t){return void 0===e.boxes&&this.parseSubBoxes(e),e.boxes.find((e=>e.kind===t))}parseBoxHead(e){let t=this.file.getUint32(e),i=this.file.getString(e+4,4),s=e+8;return 1===t&&(t=this.file.getUint64(e+8),s+=8),{offset:e,length:t,kind:i,start:s}}parseBoxFullHead(e){if(void 0!==e.version)return;let t=this.file.getUint32(e.start);e.version=t>>24,e.start+=4}}class Ne extends ze{static canHandle(e,t){if(0!==t)return!1;let i=e.getUint16(2);if(i>50)return!1;let s=16,n=[];for(;s<i;)n.push(e.getString(s,4)),s+=4;return n.includes(this.type)}async parse(){let e=this.file.getUint32(0),t=this.parseBoxHead(e);for(;"meta"!==t.kind;)e+=t.length,await this.file.ensureChunk(e,16),t=this.parseBoxHead(e);await this.file.ensureChunk(t.offset,t.length),this.parseBoxFullHead(t),this.parseSubBoxes(t),this.options.icc.enabled&&await this.findIcc(t),this.options.tiff.enabled&&await this.findExif(t)}async registerSegment(e,t,i){await this.file.ensureChunk(t,i);let s=this.file.subarray(t,i);this.createParser(e,s)}async findIcc(e){let t=this.findBox(e,"iprp");if(void 0===t)return;let i=this.findBox(t,"ipco");if(void 0===i)return;let s=this.findBox(i,"colr");void 0!==s&&await this.registerSegment("icc",s.offset+12,s.length)}async findExif(e){let t=this.findBox(e,"iinf");if(void 0===t)return;let i=this.findBox(e,"iloc");if(void 0===i)return;let s=this.findExifLocIdInIinf(t),n=this.findExtentInIloc(i,s);if(void 0===n)return;let[r,a]=n;await this.file.ensureChunk(r,a);let o=4+this.file.getUint32(r);r+=o,a-=o,await this.registerSegment("tiff",r,a)}findExifLocIdInIinf(e){this.parseBoxFullHead(e);let t,i,s,n,r=e.start,a=this.file.getUint16(r);for(r+=2;a--;){if(t=this.parseBoxHead(r),this.parseBoxFullHead(t),i=t.start,t.version>=2&&(s=3===t.version?4:2,n=this.file.getString(i+s+2,4),"Exif"===n))return this.file.getUintBytes(i,s);r+=t.length}}get8bits(e){let t=this.file.getUint8(e);return[t>>4,15&t]}findExtentInIloc(e,t){this.parseBoxFullHead(e);let i=e.start,[s,n]=this.get8bits(i++),[r,a]=this.get8bits(i++),o=2===e.version?4:2,h=1===e.version||2===e.version?2:0,l=a+s+n,f=2===e.version?4:2,u=this.file.getUintBytes(i,f);for(i+=f;u--;){let e=this.file.getUintBytes(i,o);i+=o+h+2+r;let f=this.file.getUint16(i);if(i+=2,e===t)return f>1&&console.warn("ILOC box has more than one extent but we're only processing one\nPlease create an issue at https://github.com/MikeKovarik/exifr with this file"),[this.file.getUintBytes(i+a,s),this.file.getUintBytes(i+a+s,n)];i+=f*l}}}class Ve extends Ne{}t(Ve,"type","heic");class Me extends Ne{}t(Me,"type","avif"),k.set("heic",Ve),k.set("avif",Me),L(T,["ifd0","ifd1"],[[256,"ImageWidth"],[257,"ImageHeight"],[258,"BitsPerSample"],[259,"Compression"],[262,"PhotometricInterpretation"],[270,"ImageDescription"],[271,"Make"],[272,"Model"],[273,"StripOffsets"],[274,"Orientation"],[277,"SamplesPerPixel"],[278,"RowsPerStrip"],[279,"StripByteCounts"],[282,"XResolution"],[283,"YResolution"],[284,"PlanarConfiguration"],[296,"ResolutionUnit"],[301,"TransferFunction"],[305,"Software"],[306,"ModifyDate"],[315,"Artist"],[316,"HostComputer"],[317,"Predictor"],[318,"WhitePoint"],[319,"PrimaryChromaticities"],[513,"ThumbnailOffset"],[514,"ThumbnailLength"],[529,"YCbCrCoefficients"],[530,"YCbCrSubSampling"],[531,"YCbCrPositioning"],[532,"ReferenceBlackWhite"],[700,"ApplicationNotes"],[33432,"Copyright"],[33723,"IPTC"],[34665,"ExifIFD"],[34675,"ICC"],[34853,"GpsIFD"],[330,"SubIFD"],[40965,"InteropIFD"],[40091,"XPTitle"],[40092,"XPComment"],[40093,"XPAuthor"],[40094,"XPKeywords"],[40095,"XPSubject"]]),L(T,"exif",[[33434,"ExposureTime"],[33437,"FNumber"],[34850,"ExposureProgram"],[34852,"SpectralSensitivity"],[34855,"ISO"],[34858,"TimeZoneOffset"],[34859,"SelfTimerMode"],[34864,"SensitivityType"],[34865,"StandardOutputSensitivity"],[34866,"RecommendedExposureIndex"],[34867,"ISOSpeed"],[34868,"ISOSpeedLatitudeyyy"],[34869,"ISOSpeedLatitudezzz"],[36864,"ExifVersion"],[36867,"DateTimeOriginal"],[36868,"CreateDate"],[36873,"GooglePlusUploadCode"],[36880,"OffsetTime"],[36881,"OffsetTimeOriginal"],[36882,"OffsetTimeDigitized"],[37121,"ComponentsConfiguration"],[37122,"CompressedBitsPerPixel"],[37377,"ShutterSpeedValue"],[37378,"ApertureValue"],[37379,"BrightnessValue"],[37380,"ExposureCompensation"],[37381,"MaxApertureValue"],[37382,"SubjectDistance"],[37383,"MeteringMode"],[37384,"LightSource"],[37385,"Flash"],[37386,"FocalLength"],[37393,"ImageNumber"],[37394,"SecurityClassification"],[37395,"ImageHistory"],[37396,"SubjectArea"],[37500,"MakerNote"],[37510,"UserComment"],[37520,"SubSecTime"],[37521,"SubSecTimeOriginal"],[37522,"SubSecTimeDigitized"],[37888,"AmbientTemperature"],[37889,"Humidity"],[37890,"Pressure"],[37891,"WaterDepth"],[37892,"Acceleration"],[37893,"CameraElevationAngle"],[40960,"FlashpixVersion"],[40961,"ColorSpace"],[40962,"ExifImageWidth"],[40963,"ExifImageHeight"],[40964,"RelatedSoundFile"],[41483,"FlashEnergy"],[41486,"FocalPlaneXResolution"],[41487,"FocalPlaneYResolution"],[41488,"FocalPlaneResolutionUnit"],[41492,"SubjectLocation"],[41493,"ExposureIndex"],[41495,"SensingMethod"],[41728,"FileSource"],[41729,"SceneType"],[41730,"CFAPattern"],[41985,"CustomRendered"],[41986,"ExposureMode"],[41987,"WhiteBalance"],[41988,"DigitalZoomRatio"],[41989,"FocalLengthIn35mmFormat"],[41990,"SceneCaptureType"],[41991,"GainControl"],[41992,"Contrast"],[41993,"Saturation"],[41994,"Sharpness"],[41996,"SubjectDistanceRange"],[42016,"ImageUniqueID"],[42032,"OwnerName"],[42033,"SerialNumber"],[42034,"LensInfo"],[42035,"LensMake"],[42036,"LensModel"],[42037,"LensSerialNumber"],[42080,"CompositeImage"],[42081,"CompositeImageCount"],[42082,"CompositeImageExposureTimes"],[42240,"Gamma"],[59932,"Padding"],[59933,"OffsetSchema"],[65e3,"OwnerName"],[65001,"SerialNumber"],[65002,"Lens"],[65100,"RawFile"],[65101,"Converter"],[65102,"WhiteBalance"],[65105,"Exposure"],[65106,"Shadows"],[65107,"Brightness"],[65108,"Contrast"],[65109,"Saturation"],[65110,"Sharpness"],[65111,"Smoothness"],[65112,"MoireFilter"],[40965,"InteropIFD"]]),L(T,"gps",[[0,"GPSVersionID"],[1,"GPSLatitudeRef"],[2,"GPSLatitude"],[3,"GPSLongitudeRef"],[4,"GPSLongitude"],[5,"GPSAltitudeRef"],[6,"GPSAltitude"],[7,"GPSTimeStamp"],[8,"GPSSatellites"],[9,"GPSStatus"],[10,"GPSMeasureMode"],[11,"GPSDOP"],[12,"GPSSpeedRef"],[13,"GPSSpeed"],[14,"GPSTrackRef"],[15,"GPSTrack"],[16,"GPSImgDirectionRef"],[17,"GPSImgDirection"],[18,"GPSMapDatum"],[19,"GPSDestLatitudeRef"],[20,"GPSDestLatitude"],[21,"GPSDestLongitudeRef"],[22,"GPSDestLongitude"],[23,"GPSDestBearingRef"],[24,"GPSDestBearing"],[25,"GPSDestDistanceRef"],[26,"GPSDestDistance"],[27,"GPSProcessingMethod"],[28,"GPSAreaInformation"],[29,"GPSDateStamp"],[30,"GPSDifferential"],[31,"GPSHPositioningError"]]),L(z,["ifd0","ifd1"],[[274,{1:"Horizontal (normal)",2:"Mirror horizontal",3:"Rotate 180",4:"Mirror vertical",5:"Mirror horizontal and rotate 270 CW",6:"Rotate 90 CW",7:"Mirror horizontal and rotate 90 CW",8:"Rotate 270 CW"}],[296,{1:"None",2:"inches",3:"cm"}]]);let Ee=L(z,"exif",[[34850,{0:"Not defined",1:"Manual",2:"Normal program",3:"Aperture priority",4:"Shutter priority",5:"Creative program",6:"Action program",7:"Portrait mode",8:"Landscape mode"}],[37121,{0:"-",1:"Y",2:"Cb",3:"Cr",4:"R",5:"G",6:"B"}],[37383,{0:"Unknown",1:"Average",2:"CenterWeightedAverage",3:"Spot",4:"MultiSpot",5:"Pattern",6:"Partial",255:"Other"}],[37384,{0:"Unknown",1:"Daylight",2:"Fluorescent",3:"Tungsten (incandescent light)",4:"Flash",9:"Fine weather",10:"Cloudy weather",11:"Shade",12:"Daylight fluorescent (D 5700 - 7100K)",13:"Day white fluorescent (N 4600 - 5400K)",14:"Cool white fluorescent (W 3900 - 4500K)",15:"White fluorescent (WW 3200 - 3700K)",17:"Standard light A",18:"Standard light B",19:"Standard light C",20:"D55",21:"D65",22:"D75",23:"D50",24:"ISO studio tungsten",255:"Other"}],[37385,{0:"Flash did not fire",1:"Flash fired",5:"Strobe return light not detected",7:"Strobe return light detected",9:"Flash fired, compulsory flash mode",13:"Flash fired, compulsory flash mode, return light not detected",15:"Flash fired, compulsory flash mode, return light detected",16:"Flash did not fire, compulsory flash mode",24:"Flash did not fire, auto mode",25:"Flash fired, auto mode",29:"Flash fired, auto mode, return light not detected",31:"Flash fired, auto mode, return light detected",32:"No flash function",65:"Flash fired, red-eye reduction mode",69:"Flash fired, red-eye reduction mode, return light not detected",71:"Flash fired, red-eye reduction mode, return light detected",73:"Flash fired, compulsory flash mode, red-eye reduction mode",77:"Flash fired, compulsory flash mode, red-eye reduction mode, return light not detected",79:"Flash fired, compulsory flash mode, red-eye reduction mode, return light detected",89:"Flash fired, auto mode, red-eye reduction mode",93:"Flash fired, auto mode, return light not detected, red-eye reduction mode",95:"Flash fired, auto mode, return light detected, red-eye reduction mode"}],[41495,{1:"Not defined",2:"One-chip color area sensor",3:"Two-chip color area sensor",4:"Three-chip color area sensor",5:"Color sequential area sensor",7:"Trilinear sensor",8:"Color sequential linear sensor"}],[41728,{1:"Film Scanner",2:"Reflection Print Scanner",3:"Digital Camera"}],[41729,{1:"Directly photographed"}],[41985,{0:"Normal",1:"Custom",2:"HDR (no original saved)",3:"HDR (original saved)",4:"Original (for HDR)",6:"Panorama",7:"Portrait HDR",8:"Portrait"}],[41986,{0:"Auto",1:"Manual",2:"Auto bracket"}],[41987,{0:"Auto",1:"Manual"}],[41990,{0:"Standard",1:"Landscape",2:"Portrait",3:"Night",4:"Other"}],[41991,{0:"None",1:"Low gain up",2:"High gain up",3:"Low gain down",4:"High gain down"}],[41996,{0:"Unknown",1:"Macro",2:"Close",3:"Distant"}],[42080,{0:"Unknown",1:"Not a Composite Image",2:"General Composite Image",3:"Composite Image Captured While Shooting"}]]);const Re={1:"No absolute unit of measurement",2:"Inch",3:"Centimeter"};Ee.set(37392,Re),Ee.set(41488,Re);const je={0:"Normal",1:"Low",2:"High"};function Ge(e){return"object"==typeof e&&void 0!==e.length?e[0]:e}function _e(e){let t=Array.from(e).slice(1);return t[1]>15&&(t=t.map((e=>String.fromCharCode(e)))),"0"!==t[2]&&0!==t[2]||t.pop(),t.join(".")}function He(e){if("string"==typeof e){var[t,i,s,n,r,a]=e.trim().split(/[-: ]/g).map(Number),o=new Date(t,i-1,s);return Number.isNaN(n)||Number.isNaN(r)||Number.isNaN(a)||(o.setHours(n),o.setMinutes(r),o.setSeconds(a)),Number.isNaN(+o)?e:o}}function We(e){if("string"==typeof e)return e;let t=[];if(0===e[1]&&0===e[e.length-1])for(let i=0;i<e.length;i+=2)t.push($e(e[i+1],e[i]));else for(let i=0;i<e.length;i+=2)t.push($e(e[i],e[i+1]));return c(String.fromCodePoint(...t))}function $e(e,t){return e<<8|t}Ee.set(41992,je),Ee.set(41993,je),Ee.set(41994,je),L(N,["ifd0","ifd1"],[[50827,function(e){return"string"!=typeof e?y(e):e}],[306,He],[40091,We],[40092,We],[40093,We],[40094,We],[40095,We]]),L(N,"exif",[[40960,_e],[36864,_e],[36867,He],[36868,He],[40962,Ge],[40963,Ge]]),L(N,"gps",[[0,e=>Array.from(e).join(".")],[7,e=>Array.from(e).join(":")]]);const Ke="http://ns.adobe.com/",Xe="http://ns.adobe.com/xmp/extension/";class Ye extends fe{static canHandle(e,t){return 225===e.getUint8(t+1)&&1752462448===e.getUint32(t+4)&&e.getString(t+4,Ke.length)===Ke}static headerLength(e,t){return e.getString(t+4,Xe.length)===Xe?79:4+"http://ns.adobe.com/xap/1.0/".length+1}static findPosition(e,t){let i=super.findPosition(e,t);return i.multiSegment=i.extended=79===i.headerLength,i.multiSegment?(i.chunkCount=e.getUint8(t+72),i.chunkNumber=e.getUint8(t+76),0!==e.getUint8(t+77)&&i.chunkNumber++):(i.chunkCount=1/0,i.chunkNumber=-1),i}static handleMultiSegments(e){return e.map((e=>e.chunk.getString())).join("")}normalizeInput(e){return"string"==typeof e?e:b.from(e).getString()}parse(e=this.chunk){if(!this.localOptions.parse)return e;e=function(e){let t={},i={};for(let e of rt)t[e]=[],i[e]=0;return e.replace(at,((e,s,n)=>{if("<"===s){let s=++i[n];return t[n].push(s),`${e}#${s}`}return`${e}#${t[n].pop()}`}))}(e);let t=Ze.findAll(e,"rdf","Description");0===t.length&&t.push(new Ze("rdf","Description",void 0,e));let i,s={};for(let e of t)for(let t of e.properties)i=it(t.ns,s),Qe(t,i);return function(e){let t;for(let i in e)t=e[i]=l(e[i]),void 0===t&&delete e[i];return l(e)}(s)}assignToOutput(e,t){if(this.localOptions.parse)for(let[i,s]of Object.entries(t))switch(i){case"tiff":this.assignObjectToOutput(e,"ifd0",s);break;case"exif":this.assignObjectToOutput(e,"exif",s);break;case"xmlns":break;default:this.assignObjectToOutput(e,i,s)}else e.xmp=t}}t(Ye,"type","xmp"),t(Ye,"multiSegment",!0),v.set("xmp",Ye);class qe{static findAll(e){return st(e,/([a-zA-Z0-9-]+):([a-zA-Z0-9-]+)=("[^"]*"|'[^']*')/gm).map(qe.unpackMatch)}static unpackMatch(e){let t=e[1],i=e[2],s=e[3].slice(1,-1);return s=nt(s),new qe(t,i,s)}constructor(e,t,i){this.ns=e,this.name=t,this.value=i}serialize(){return this.value}}const Je="[\\w\\d-]+";class Ze{static findAll(e,t,i){if(void 0!==t||void 0!==i){t=t||Je,i=i||Je;var s=new RegExp(`<(${t}):(${i})(#\\d+)?((\\s+?[\\w\\d-:]+=("[^"]*"|'[^']*'))*\\s*)(\\/>|>([\\s\\S]*?)<\\/\\1:\\2\\3>)`,"gm")}else s=/<([\w\d-]+):([\w\d-]+)(#\d+)?((\s+?[\w\d-:]+=("[^"]*"|'[^']*'))*\s*)(\/>|>([\s\S]*?)<\/\1:\2\3>)/gm;return st(e,s).map(Ze.unpackMatch)}static unpackMatch(e){let t=e[1],i=e[2],s=e[4],n=e[8];return new Ze(t,i,s,n)}constructor(e,t,i,s){this.ns=e,this.name=t,this.attrString=i,this.innerXml=s,this.attrs=qe.findAll(i),this.children=Ze.findAll(s),this.value=0===this.children.length?nt(s):void 0,this.properties=[...this.attrs,...this.children]}get isPrimitive(){return void 0!==this.value&&0===this.attrs.length&&0===this.children.length}get isListContainer(){return 1===this.children.length&&this.children[0].isList}get isList(){let{ns:e,name:t}=this;return"rdf"===e&&("Seq"===t||"Bag"===t||"Alt"===t)}get isListItem(){return"rdf"===this.ns&&"li"===this.name}serialize(){if(0===this.properties.length&&void 0===this.value)return;if(this.isPrimitive)return this.value;if(this.isListContainer)return this.children[0].serialize();if(this.isList)return tt(this.children.map(et));if(this.isListItem&&1===this.children.length&&0===this.attrs.length)return this.children[0].serialize();let e={};for(let t of this.properties)Qe(t,e);return void 0!==this.value&&(e.value=this.value),l(e)}}function Qe(e,t){let i=e.serialize();void 0!==i&&(t[e.name]=i)}var et=e=>e.serialize(),tt=e=>1===e.length?e[0]:e,it=(e,t)=>t[e]?t[e]:t[e]={};function st(e,t){let i,s=[];if(!e)return s;for(;null!==(i=t.exec(e));)s.push(i);return s}function nt(e){if(function(e){return null==e||"null"===e||"undefined"===e||""===e||""===e.trim()}(e))return;let t=Number(e);if(!Number.isNaN(t))return t;let i=e.toLowerCase();return"true"===i||"false"!==i&&e.trim()}const rt=["rdf:li","rdf:Seq","rdf:Bag","rdf:Alt","rdf:Description"],at=new RegExp(`(<|\\/)(${rt.join("|")})`,"g");e.Exifr=ae,e.Options=ie,e.allFormatters=J,e.chunkedProps=H,e.createDictionary=L,e.default=Te,e.extendDictionary=D,e.fetchUrlAsArrayBuffer=B,e.fileParsers=k,e.fileReaders=O,e.gps=ve,e.gpsOnlyOptions=ke,e.inheritables=q,e.orientation=Ae,e.orientationOnlyOptions=Pe,e.otherSegments=W,e.parse=oe,e.readBlobAsArrayBuffer=I,e.rotation=Be,e.rotations=Ue,e.segmentParsers=v,e.segments=$,e.segmentsAndBlocks=X,e.tagKeys=T,e.tagRevivers=N,e.tagValues=z,e.thumbnail=xe,e.thumbnailOnlyOptions=Oe,e.thumbnailUrl=Ce,e.tiffBlocks=K,e.tiffExtractables=Y,Object.defineProperty(e,"__esModule",{value:!0})}));
+</script>
+<script>
+// ======================= DATOS =======================
+const TODOS_ND = [4, 8, 16, 32, 64, 128, 256];
+const FPS = [24, 25, 30, 50, 60, 120];
+const RES = ['4K', '2.7K', '1080p'];
+// Valores de obturación e ISO habituales en las cámaras DJI (pasos de 1/3)
+const OBTURACIONES = [25, 30, 40, 48, 50, 60, 80, 100, 120, 125, 160, 200, 240, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000];
+const ISOS = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 12800];
+
+const AMBIENTES = [
+  { v: 0, t: 'Igual que la foto', ev: '0 EV', full: true,
+    d: 'La foto es del propio drone, o la tomaste apuntando a lo mismo que grabarás y el ambiente no cambia en altura (un estadio, un edificio frente a ti).' },
+  { v: 0.5, t: 'Ciudad o campo', ev: '+0.5 EV',
+    d: 'Vuelo normal sobre ciudad, campo o pasto, con algo de cielo en el encuadre.' },
+  { v: 1, t: 'Mar, arena o cielo', ev: '+1 EV',
+    d: 'Playa, mar, lagos, arena, nieve o tomas con mucho cielo: reflejan mucha luz. Usa un filtro más fuerte.' },
+  { v: -0.5, t: 'Sombra parcial', ev: '−0.5 EV',
+    d: 'Calles con edificios altos o árboles dispersos, cuando la foto la tomaste a pleno sol.' },
+  { v: -1, t: 'Bosque o quebrada', ev: '−1 EV',
+    d: 'FPV bajo entre árboles, quebradas o zonas en sombra, cuando la foto la tomaste al sol. Usa un filtro más suave.' }
+];
+
+const PRESETS = [
+  { id: 'cine', t: 'Cine 24', fps: 24, perfil: 'dlog', res: '4K',
+    d: 'Look de cine: 24 FPS con obturación 1/50 da el desenfoque natural de movimiento. Movimientos lentos y suaves; graba en D-Log M para dar color en edición.' },
+  { id: 'estandar', t: 'Estándar 30', fps: 30, perfil: 'normal', res: '4K',
+    d: 'Para entregar rápido sin edición de color. Perfil Normal con colores listos; obturación 1/60.' },
+  { id: 'fpv', t: 'FPV acción 60', fps: 60, perfil: 'normal', res: '4K',
+    d: 'Acción y persecuciones. A 60 FPS puedes ralentizar al 50% en una línea de tiempo de 30. El ND agrega desenfoque de movimiento y suaviza las vibraciones.' },
+  { id: 'lenta', t: 'Cámara lenta 120', fps: 120, perfil: 'normal', res: '2.7K',
+    d: 'Cámara lenta. Usa la mayor resolución que tu drone permita a 120 FPS. Con 1/240 necesitas mucha luz: suele bastar un ND suave o ninguno.' },
+  { id: 'inmo', t: 'Inmobiliaria', fps: 30, perfil: 'normal', res: '4K',
+    d: 'Propiedades y corporativo: 30 FPS, movimientos lentos y horizonte nivelado. Evita grabar con el sol de frente; si hay mucho contraste, considera D-Log M.' },
+  { id: 'interior', t: 'Evento interior', fps: 30, perfil: 'normal', res: '4K', luz: 'led',
+    d: 'Recintos cerrados (arenas, auditorios). Normalmente no se usa ND. Fija la temperatura según las luces del lugar y evita subir el ISO sobre 1600.' },
+  { id: 'vivo', t: 'Transmisión en vivo · 1080p 59.94', fps: 60, perfil: 'normal', res: '4K', full: true,
+    d: 'Señal por conversor de video en 1080p 59.94: drone a 60 FPS (DJI graba 60 como 59.94) y perfil Normal. La exposición manda sobre la regla de 180°: mejor un filtro algo más suave que quedar oscuro si cambia la luz. La grabación en la tarjeta queda como respaldo en 4K.' }
+];
+const LIVE_CHECK = [
+  'Conversor de video con alimentación y luz de señal encendida',
+  'Salida del control en 1080p 59.94, igual que el conversor y la mesa o el streaming',
+  'Salida HDMI limpia, sin la interfaz de DJI Fly, si tu control lo permite',
+  'Drone en 60 FPS y perfil Normal',
+  'Temperatura de color fija en manual',
+  'Prueba de imagen con producción antes de despegar',
+  'Plan de baterías: cuándo aterrizas y qué muestra producción mientras cambias',
+  'Control cargado o con energía externa y cable HDMI asegurado contra tirones',
+  'Línea de vista y distancia corta para no perder calidad de enlace',
+  'Notificaciones silenciadas en el control y el teléfono'
+];
+
+const LUZ = [
+  { id: 'sol', t: 'Sol directo', k: 5600, d: 'Luz de día estándar. Es el punto de partida más usado para exteriores.' },
+  { id: 'parcial', t: 'Parcial nublado', k: 6000, d: 'Nubes que tapan el sol a ratos. Subir un poco los K evita que la imagen se vea fría.' },
+  { id: 'nublado', t: 'Nublado', k: 6500, d: 'El cielo cubierto enfría la luz; con 6500 K los colores quedan naturales y no azulados.' },
+  { id: 'sombra', t: 'Sombra', k: 7000, d: 'En sombra la luz viene del cielo azul. 7000 K la neutraliza.' },
+  { id: 'dorada', t: 'Hora dorada', k: 5600, d: '5600 K conserva el tono cálido del sol bajo. Si quieres colores más neutros, baja a 4500 K.' },
+  { id: 'azul', t: 'Hora azul', k: 5600, d: '5600 K conserva el ambiente azul después del atardecer. Para neutralizarlo, sube a 7500 K.' },
+  { id: 'noche', t: 'Noche ciudad', k: 4000, d: 'Mezcla de luces de calle. Si predominan luces amarillas baja a 3200 K; si son LED blancas, sube a 4500–5000 K.' },
+  { id: 'led', t: 'Interior LED', k: 5000, d: 'Recintos con LED blancas (arenas, auditorios, estadios de noche). Confirma mirando algo blanco en la pantalla.' },
+  { id: 'calido', t: 'Interior cálido', k: 3200, d: 'Ampolletas cálidas, halógenas o tungsteno.' }
+];
+const POS_DEFECTO = { lat: -33.45, lng: -70.66 }; // Santiago, si no hay GPS
+
+const DEFAULT = {
+  drones: [
+    { id: 'avata2', nombre: 'DJI Avata 2', aperturas: [2.8], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32], exif: ['avata'] },
+    { id: 'mavic3pro', nombre: 'DJI Mavic 3 Pro (Hasselblad)', aperturas: [2.8, 4, 5.6, 8, 11], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32, 64], exif: ['l2d', 'mavic 3'] },
+    { id: 'o4pro', nombre: 'DJI O4 Air Unit Pro', aperturas: [2.8], isoNormal: 100, isoDlog: 400, filtros: [8, 16, 32], exif: [] }
+  ],
+  sel: { drone: 'avata2', perfil: 'normal', fps: 30, apertura: 2.8, comp: 0, res: '4K', preset: 'estandar', dlogExp: 0 }
+};
+
+// ======================= ESTADO =======================
+function cargar() {
+  const base = JSON.parse(JSON.stringify(DEFAULT));
+  try {
+    const d = JSON.parse(localStorage.getItem('nd-ajustes'));
+    if (d && Array.isArray(d.drones) && d.drones.length) {
+      d.sel = Object.assign({}, base.sel, d.sel || {});
+      d.drones.forEach(x => { if (!Array.isArray(x.exif)) x.exif = (base.drones.find(b => b.id === x.id) || {}).exif || []; });
+      return d;
+    }
+  } catch (e) {}
+  return base;
+}
+function guardar() { try { localStorage.setItem('nd-ajustes', JSON.stringify(cfg)); } catch (e) {} }
+function cargarHist() { try { const h = JSON.parse(localStorage.getItem('nd-historial')); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+function guardarHist() {
+  try { localStorage.setItem('nd-historial', JSON.stringify(hist)); return true; }
+  catch (e) {
+    // Si el almacenamiento está lleno, se guardan sin miniaturas antiguas
+    try { hist.slice(10).forEach(h => h.thumb = null); localStorage.setItem('nd-historial', JSON.stringify(hist)); return true; } catch (e2) { return false; }
+  }
+}
+
+let cfg = cargar();
+let hist = cargarHist();
+let medicion = null;    // { evFoto, fuente, fecha, gps, esDrone, modelo, medidaEn, thumb, ... }
+let filtroMedido = 0;   // ND puesto al tomar la foto
+let luzManual = null;   // condición de luz elegida a mano; null = automático
+let ultimo = null;      // último resultado calculado (para ficha e historial)
+
+const $ = id => document.getElementById(id);
+const drone = () => cfg.drones.find(d => d.id === cfg.sel.drone) || cfg.drones[0];
+const fmtSh = t => t >= 1 ? t.toFixed(1).replace('.0', '') + ' s' : '1/' + Math.round(1 / t);
+const cercano = (lista, v) => lista.reduce((a, b) => Math.abs(Math.log2(b / v)) < Math.abs(Math.log2(a / v)) ? b : a);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const evMedido = () => medicion ? medicion.evFoto + Math.log2(filtroMedido || 1) : null;
+
+// ======================= LECTURA DE FOTO =======================
+const ES_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const PASOS_CAMARA = 'Abre la app Cámara, toma la foto en 1x apuntando a lo que vas a grabar, vuelve aquí y toca "Elegir foto" (la más reciente aparece primero).';
+
+function miniatura(url) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'), s = 96;
+        const k = Math.max(s / img.width, s / img.height);
+        c.width = s; c.height = s;
+        c.getContext('2d').drawImage(img, (s - img.width * k) / 2, (s - img.height * k) / 2, img.width * k, img.height * k);
+        res(c.toDataURL('image/jpeg', 0.6));
+      } catch (e) { res(null); }
+    };
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+}
+
+async function leerFoto(file, origen = 'galeria') {
+  if (!file) return;
+  $('msgFoto').className = 'msg';
+  $('msgFoto').textContent = 'Leyendo foto…';
+  let url = null;
+  try { url = URL.createObjectURL(file); $('fotoImg').src = url; } catch (e) {}
+
+  let ex = null;
+  try { ex = await exifr.parse(file); } catch (e) { ex = null; }
+
+  // Algunos equipos guardan valores como fracción [numerador, denominador]
+  const num = v => {
+    if (Array.isArray(v) || (v && typeof v === 'object' && '0' in v)) {
+      const a = +v[0], b = +v[1];
+      return b ? a / b : a;
+    }
+    return typeof v === 'number' ? v : parseFloat(v);
+  };
+  const iso = ex && num(ex.ISO || ex.PhotographicSensitivity || ex.ISOSpeedRatings);
+  const t = ex && num(ex.ExposureTime);
+  const f = ex && num(ex.FNumber);
+  filtroMedido = 0;
+
+  if (!iso || !t || !f) {
+    medicion = null;
+    $('foto').classList.add('show');
+    $('fotoDatos').innerHTML = '<b>Sin datos de exposición</b><small>' + esc(file.name || 'foto') + '</small>';
+    $('msgFoto').className = 'msg err';
+    $('msgFoto').textContent = origen === 'camara'
+      ? 'La cámara del navegador entrega la foto sin ISO, obturación ni apertura. ' + PASOS_CAMARA
+      : 'Esta foto no trae ISO, obturación o apertura. Suele pasar si llegó por WhatsApp o Telegram (se borran los datos) o si es una captura de pantalla. Elige el original o ingresa los datos a mano.';
+    $('manual').open = true;
+    pintarMedido();
+    calcular();
+    return;
+  }
+
+  const make = String(ex.Make || '').trim();
+  const modelo = String(ex.Model || '').trim();
+  const esDrone = /dji|hasselblad/i.test(make) || /dji/i.test(modelo);
+  const fecha = ex.DateTimeOriginal instanceof Date ? ex.DateTimeOriginal : null;
+  const gps = (typeof ex.latitude === 'number' && typeof ex.longitude === 'number') ? { lat: ex.latitude, lng: ex.longitude } : null;
+
+  medicion = {
+    evFoto: Math.log2((f * f) / t) - Math.log2(iso / 100),
+    iso, sh: t, ap: f, fuente: 'foto', fecha, gps, esDrone, modelo, medidaEn: Date.now(), thumb: null
+  };
+  luzManual = null;
+  ['mIso', 'mSh', 'mAp', 'mEv'].forEach(i => $(i).value = '');
+
+  let aviso = 'Datos leídos de la foto.';
+  let boton = '';
+  if (esDrone) {
+    cfg.sel.comp = 0; // la foto ya es desde el aire
+    const encontrado = cfg.drones.find(d => d.exif.some(c => c && modelo.toLowerCase().includes(c.toLowerCase())));
+    if (encontrado) {
+      cfg.sel.drone = encontrado.id;
+      aviso = `Foto de ${encontrado.nombre}: seleccioné ese drone y el ambiente "Igual que la foto".`;
+    } else {
+      aviso = `Foto de drone DJI (${modelo || 'modelo sin nombre'}): ambiente en "Igual que la foto". ¿Es de ${drone().nombre}?`;
+      if (modelo) boton = `<button class="btn" id="btnRecordar">Sí, recordar ${esc(modelo)} como ${esc(drone().nombre)}</button>`;
+    }
+    aviso += ' Si tenía un filtro puesto, márcalo abajo.';
+    guardar();
+    pintarSeleccion();
+  }
+
+  const cam = [make, modelo].filter(Boolean).join(' ');
+  $('foto').classList.add('show');
+  $('msgFoto').className = 'msg';
+  $('msgFoto').innerHTML = esc(aviso) + boton;
+  if (boton) $('btnRecordar').onclick = () => {
+    const d = drone();
+    if (!d.exif.includes(modelo.toLowerCase())) d.exif.push(modelo.toLowerCase());
+    guardar();
+    $('msgFoto').textContent = `Listo: las fotos ${modelo} se reconocerán como ${d.nombre}.`;
+  };
+  medicion.cam = cam; medicion.lente = ex.LensModel || '';
+  pintarDatosFoto();
+  pintarMedido();
+  calcular();
+  if (url) miniatura(url).then(m => { if (medicion) medicion.thumb = m; });
+}
+
+function pintarDatosFoto() {
+  if (!medicion || medicion.fuente !== 'foto') return;
+  const cam = medicion.cam, lente = medicion.lente;
+  const ev = evMedido();
+  $('fotoDatos').innerHTML = `<b>EV ${ev.toFixed(1)}</b>${medicion.esDrone ? '<span class="tag">DRONE</span>' : ''} · ISO ${Math.round(medicion.iso)} · ${fmtSh(medicion.sh)} · f/${(+medicion.ap).toFixed(1)}` +
+    `<small>${esc(cam || medicion.modelo || 'Cámara desconocida')}${lente ? ' · ' + esc(lente) : ''}${filtroMedido ? ` · con ND${filtroMedido} puesto` : ''}</small>`;
+}
+
+function leerManual() {
+  const ev = parseFloat($('mEv').value);
+  const iso = parseFloat($('mIso').value), sh = parseFloat($('mSh').value), ap = parseFloat($('mAp').value);
+  $('msgFoto').className = 'msg';
+  if (!isNaN(ev)) {
+    medicion = { evFoto: ev, fuente: 'manual', medidaEn: Date.now() };
+  } else if (iso > 0 && sh > 0 && ap > 0) {
+    medicion = { evFoto: Math.log2((ap * ap) * sh) - Math.log2(iso / 100), iso, sh: 1 / sh, ap, fuente: 'manual', medidaEn: Date.now() };
+  } else if ($('mIso').value || $('mSh').value || $('mAp').value) {
+    medicion = null;
+    $('msgFoto').className = 'msg err';
+    $('msgFoto').textContent = 'Completa ISO, obturación y apertura (o solo el EV).';
+    calcular();
+    return;
+  } else {
+    return;
+  }
+  $('msgFoto').textContent = 'Usando los datos ingresados a mano.';
+  $('foto').classList.remove('show');
+  calcular();
+}
+
+function pintarMedido() {
+  $('chipsMedido').innerHTML = [0, ...TODOS_ND.slice(0, 5)].map(n =>
+    `<button class="chip sm ${n === filtroMedido ? 'on' : ''}" data-n="${n}">${n ? 'ND' + n : 'Ninguno'}</button>`).join('');
+  $('hintMedido').textContent = filtroMedido
+    ? `Sumando ${Math.log2(filtroMedido).toFixed(0)} pasos de luz que el ND${filtroMedido} quitó en la foto.`
+    : 'Si la foto la tomaste con un ND montado, márcalo: la app suma esa luz.';
+}
+
+// ======================= SOL Y TEMPERATURA =======================
+// Altura del sol (grados) para una fecha y posición. Aproximación suficiente para hora dorada/azul.
+function alturaSol(fecha, lat, lng) {
+  const r = Math.PI / 180;
+  const d = (fecha.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+  const g = (357.529 + 0.98560028 * d) * r;
+  const q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r;
+  const e = (23.439 - 0.00000036 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24) * 15 * r;
+  const ha = gmst + lng * r - ra;
+  return Math.asin(Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(ha)) / r;
+}
+const posicion = () => (medicion && medicion.gps) || POS_DEFECTO;
+
+function detectarLuz() {
+  const fecha = (medicion && medicion.fecha) || new Date();
+  const pos = posicion();
+  const elev = alturaSol(fecha, pos.lat, pos.lng);
+  const ev = evMedido();
+  let id, por;
+  if (elev < -6) { id = 'noche'; por = 'el sol ya se puso'; }
+  else if (elev < 0) { id = 'azul'; por = 'el sol está bajo el horizonte'; }
+  else if (elev < 8) { id = 'dorada'; por = `el sol está bajo (${Math.round(elev)}°)`; }
+  else if (ev == null) { id = 'sol'; por = 'es de día; elige la condición si no hay sol directo'; }
+  else if (ev >= 14) { id = 'sol'; por = `mucha luz medida (EV ${ev.toFixed(1)})`; }
+  else if (ev >= 12.5) { id = 'parcial'; por = `luz media (EV ${ev.toFixed(1)})`; }
+  else if (ev >= 10) { id = 'nublado'; por = `poca luz para ser de día (EV ${ev.toFixed(1)})`; }
+  else { id = 'led'; por = `muy poca luz para ser de día (EV ${ev.toFixed(1)}); ¿es interior?`; }
+  const origen = medicion && medicion.fecha
+    ? 'hora de la foto' + (medicion.gps ? ' y su ubicación' : ' (ubicación aproximada: Santiago)')
+    : 'hora actual (ubicación aproximada: Santiago)';
+  return { id, por, origen };
+}
+
+function luzActual() {
+  const preset = PRESETS.find(p => p.id === cfg.sel.preset);
+  const auto = detectarLuz();
+  const id = luzManual || (preset && preset.luz) || auto.id;
+  return { luz: LUZ.find(l => l.id === id), auto, porPreset: !luzManual && preset && preset.luz };
+}
+
+function renderWB() {
+  const { luz, auto, porPreset } = luzActual();
+  $('wbK').textContent = luz.k + ' K';
+  $('wbMark').style.left = Math.min(100, Math.max(0, (luz.k - 3000) / (8000 - 3000) * 100)) + '%';
+  $('wbCond').textContent = luz.t + (luzManual ? ' · elegido por ti' : porPreset ? ' · por tipo de toma' : ' · automático');
+  $('wbTip').textContent = (luzManual || porPreset) ? luz.d : `Motivo: ${auto.por} (según la ${auto.origen}). ${luz.d}`;
+  $('chipsLuz').innerHTML = `<button class="chip sm ${!luzManual ? 'on' : ''}" data-l="">Auto</button>` +
+    LUZ.map(l => `<button class="chip sm ${l.id === luzManual ? 'on' : ''}" data-l="${l.id}">${l.t}</button>`).join('');
+}
+
+// Aviso de hora dorada / azul y de medición antigua
+function minutosHasta(desde, cond, pos) {
+  for (let m = 1; m <= 240; m++) if (cond(alturaSol(new Date(desde.getTime() + m * 60000), pos.lat, pos.lng))) return m;
+  return null;
+}
+function renderAviso() {
+  const el = $('aviso');
+  const ahora = new Date();
+  const pos = posicion();
+  const elev = alturaSol(ahora, pos.lat, pos.lng);
+  const subiendo = alturaSol(new Date(ahora.getTime() + 5 * 60000), pos.lat, pos.lng) > elev;
+  const edad = medicion && medicion.medidaEn ? Math.round((Date.now() - medicion.medidaEn) / 60000) : null;
+  const edadFoto = medicion && medicion.fecha ? Math.round((Date.now() - medicion.fecha.getTime()) / 60000) : null;
+  let partes = [], urg = false;
+
+  if (elev > -6 && elev < 10) {
+    let fase, prox;
+    if (!subiendo) {
+      if (elev >= 0) { fase = 'Hora dorada'; const m = minutosHasta(ahora, e => e < 0, pos); prox = m ? `el sol se pone en ~${m} min` : ''; }
+      else { fase = 'Hora azul'; const m = minutosHasta(ahora, e => e < -6, pos); prox = m ? `oscurece en ~${m} min` : ''; }
+    } else {
+      if (elev < 0) { fase = 'Hora azul (amanecer)'; const m = minutosHasta(ahora, e => e > 0, pos); prox = m ? `sale el sol en ~${m} min` : ''; }
+      else { fase = 'Hora dorada (mañana)'; const m = minutosHasta(ahora, e => e > 10, pos); prox = m ? `termina en ~${m} min` : ''; }
+    }
+    partes.push(`<b>${fase}:</b> la luz cambia rápido${prox ? '; ' + prox : ''}. Vuelve a medir cada 10 minutos.`);
+    if (edad != null && edad >= 10) { partes.push(`<b>Tu medición tiene ${edad} min.</b> Toma una foto nueva antes de volar.`); urg = true; }
+  } else if (edad != null && edad >= 45) {
+    partes.push(`<b>Tu medición tiene ${edad} min.</b> Si cambió el sol o las nubes, mide de nuevo.`);
+  }
+  if (edadFoto != null && edadFoto > 30 && (edad == null || edad < 5)) {
+    const txt = edadFoto > 1440 ? `${Math.round(edadFoto / 1440)} día(s)` : edadFoto > 90 ? `${Math.round(edadFoto / 60)} h` : `${edadFoto} min`;
+    partes.push(`<b>La foto se tomó hace ${txt}.</b> Si la luz cambió desde entonces, usa una foto nueva.`);
+  }
+  el.innerHTML = partes.join('<br>');
+  el.classList.toggle('show', partes.length > 0);
+  el.classList.toggle('urg', urg);
+}
+
+// ======================= CÁLCULO =======================
+function aprendizaje(d) {
+  // Revisa el historial con el mismo drone y ambiente para sugerir ajustes
+  const del = hist.filter(h => h.droneId === d.id && h.comp === cfg.sel.comp && h.resultado);
+  if (del.length < 3) return null;
+  const falto = del.filter(h => h.resultado === 'falto').length;
+  const sobro = del.filter(h => h.resultado === 'sobro').length;
+  const amb = AMBIENTES.find(a => a.v === cfg.sel.comp).t;
+  if (falto / del.length >= 0.6) return `En tus registros con ${d.nombre} en "${amb}", ${falto} de ${del.length} veces faltó filtro. Prueba un filtro más fuerte que el sugerido o el ambiente siguiente con más luz.`;
+  if (sobro / del.length >= 0.6) return `En tus registros con ${d.nombre} en "${amb}", ${sobro} de ${del.length} veces sobró filtro. Prueba un filtro más suave que el sugerido.`;
+  return null;
+}
+
+function calcular() {
+  renderWB();
+  renderAviso();
+  const box = $('resultado');
+  if (!medicion) {
+    ultimo = null;
+    box.innerHTML = '<div class="vacio">Elige una foto o ingresa los datos para ver qué filtro usar.</div>';
+    renderFicha();
+    return;
+  }
+  const d = drone();
+  const s = cfg.sel;
+  const N = d.aperturas.length > 1 ? s.apertura : d.aperturas[0];
+  const dlog = s.perfil === 'dlog';
+  const isoBase = dlog ? d.isoDlog : d.isoNormal;
+  const tObj = 1 / (2 * s.fps);
+  const evEscena = evMedido() + s.comp;
+  const expo = dlog ? s.dlogExp : 0; // sobreexposición buscada en D-Log M
+  const ev = evEscena - expo;
+
+  // Pasos de luz que sobran respecto a la exposición ideal del drone
+  const evObj = Math.log2((N * N) / tObj) - Math.log2(isoBase / 100);
+  const pasos = ev - evObj;
+
+  const tengo = [...d.filtros].sort((a, b) => a - b);
+  const opciones = [{ nd: 0, st: 0 }, ...tengo.map(n => ({ nd: n, st: Math.log2(n) }))];
+  // Quedarse corto de luz (obliga a subir ISO = ruido) penaliza más que una obturación algo rápida
+  const vivo = s.preset === 'vivo';
+  // En vivo pesa más quedar oscuro: no se puede corregir en edición
+  const costo = o => { const d0 = pasos - o.st; return d0 >= 0 ? d0 : -d0 * (vivo ? 2.5 : 1.5); };
+  const orden = [...opciones].sort((a, b) => costo(a) - costo(b));
+  const mejor = orden[0];
+  const alterna = orden[1] && costo(orden[1]) - costo(mejor) < 0.5 ? orden[1] : null;
+
+  const dif = pasos - mejor.st; // >0 sobra luz, <0 falta luz
+  let iso = isoBase;
+  let tReal = tObj / Math.pow(2, dif);
+  if (dif < -0.4) { iso = Math.round(isoBase * Math.pow(2, -dif)); tReal = tObj; }
+
+  let estado, cls;
+  const ad = Math.abs(dif);
+  if (dif < -0.4) { estado = 'Poca luz: sube el ISO'; cls = 'warn'; }
+  else if (ad <= 0.5) { estado = 'Ideal (regla de 180°)'; cls = 'ok'; }
+  else if (ad <= 1.1) { estado = 'Aceptable'; cls = 'ok'; }
+  else { estado = 'Sobra luz'; cls = 'bad'; }
+
+  const nombre = mejor.nd ? 'ND' + mejor.nd : 'Sin filtro';
+  const escala = TODOS_ND.filter(n => n <= 64 || tengo.includes(n)).map(n => {
+    const c = n === mejor.nd ? 'on' : (tengo.includes(n) ? 'tengo' : 'no');
+    return `<div class="${c}">ND${n}</div>`;
+  }).join('');
+
+  const tips = [];
+  const ideal = Math.pow(2, Math.max(0, pasos));
+  if (mejor.nd && Math.abs(Math.log2(ideal) - Math.log2(mejor.nd)) > 0.6) {
+    tips.push(`El filtro exacto sería cerca de ND${Math.round(ideal)}; ${nombre} es el más cercano de los que tienes.`);
+  }
+  if (pasos > Math.log2(tengo[tengo.length - 1] || 1) + 1) {
+    if (d.aperturas.length > 1) {
+      const mayorN = d.aperturas.find(a => ev - (Math.log2((a * a) / tObj) - Math.log2(isoBase / 100)) <= Math.log2(tengo[tengo.length - 1]) + 0.5);
+      if (mayorN && mayorN !== N) tips.push(`Con este filtro aún sobra luz. Cierra a f/${mayorN} para acercarte a ${fmtSh(tObj)}.`);
+      else tips.push('Aun con tu filtro más fuerte sobra luz. Cierra más la apertura o acepta una obturación más rápida.');
+    } else {
+      tips.push('Aun con tu filtro más fuerte sobra luz. La obturación quedará más rápida que lo ideal (movimiento menos fluido).');
+    }
+  }
+  if (dif < -0.4) tips.push(`Con ${nombre.toLowerCase()} falta luz: deja ${fmtSh(tObj)} y sube a ISO ${cercano(ISOS, iso)}. Si puedes, usa un filtro más suave o ninguno.`);
+  if (alterna) {
+    const dA = pasos - alterna.st;
+    const nA = alterna.nd ? 'ND' + alterna.nd : 'sin filtro';
+    tips.push(dA >= 0
+      ? `Alternativa: ${nA} con ${fmtSh(tObj / Math.pow(2, dA))} (obturación más rápida, sin subir ISO).`
+      : `Alternativa: ${nA} con ${fmtSh(tObj)} e ISO ${cercano(ISOS, isoBase * Math.pow(2, -dA))} (movimiento más natural, algo más de ruido).`);
+  }
+  if (dlog) tips.push(`En D-Log M se usa ISO base ${isoBase}${expo ? ` y buscas +${expo} EV de exposición` : ''}; por eso el filtro puede cambiar respecto a Normal.`);
+  if (vivo) {
+    if (s.fps !== 60) tips.push(`<b>Para una salida en 1080p 59.94:</b> usa 60 FPS. Con ${s.fps} FPS la imagen puede verse a saltos o la mesa puede quedar sin señal.`);
+    if (dlog) tips.push('<b>En vivo usa Normal:</b> en D-Log M el público vería la imagen plana y gris.');
+    tips.push('En vivo no hay edición: ten a mano el filtro siguiente más suave (o quita el ND) y vigila el histograma si pasa una nube o baja el sol.');
+  }
+  if (s.fps >= 100) tips.push('A 100+ FPS la regla de 180° es menos crítica; prioriza que no quede oscuro.');
+  const apr = aprendizaje(d);
+
+  const { luz } = luzActual();
+  ultimo = {
+    nd: mejor.nd, nombre, iso: cercano(ISOS, iso), isoCalc: iso, tReal, sh: cercano(OBTURACIONES, 1 / tReal), N, k: luz.k, luz: luz.t,
+    estado, ev: evEscena, drone: d, dlog, expo
+  };
+
+  box.innerHTML = `
+    <p class="lbl" style="text-align:center">Filtro recomendado</p>
+    <div class="nd">${nombre}</div>
+    <div class="conf">ISO ${ultimo.iso} · 1/${ultimo.sh} · f/${N} · ${luz.k} K</div>
+    <span class="estado ${cls}">${estado}</span>
+    <div class="escala">${escala}</div>
+    <div class="tip">Escena EV ${evEscena.toFixed(1)}${filtroMedido ? ` (incluye ND${filtroMedido} puesto al medir)` : ''}${s.comp ? ` · ${s.comp > 0 ? '+' : '−'}${Math.abs(s.comp)} por "${AMBIENTES.find(a => a.v === s.comp).t.toLowerCase()}"` : ''} · sobran ${Math.max(0, pasos).toFixed(1)} pasos para grabar a ${fmtSh(tObj)} con ${d.nombre}.</div>
+    ${tips.map(t => `<div class="tip">• ${t}</div>`).join('')}
+    ${apr ? `<div class="tip aprende">• ${apr}</div>` : ''}`;
+  renderFicha();
+}
+
+// ======================= FICHA =======================
+function filasFicha() {
+  if (!ultimo) return [];
+  const s = cfg.sel, u = ultimo;
+  const filas = [
+    ['Modo', 'Video · Pro (M)', 'Exposición manual para fijar todo'],
+    ...(s.preset === 'vivo' ? [['Salida en vivo', '1080p 59.94', 'Conversor de video']] : []),
+    ['Resolución', s.res, ''],
+    ['FPS', String(s.fps), ''],
+    ['Perfil de color', u.dlog ? 'D-Log M' : 'Normal', u.dlog && u.expo ? `Exponer +${u.expo} EV` : ''],
+    ['ISO', String(u.iso), u.isoCalc !== u.iso && Math.abs(u.isoCalc - u.iso) > 5 ? `calculado ${u.isoCalc}` : ''],
+    ['Obturación', '1/' + u.sh, `ideal 1/${2 * s.fps}`]
+  ];
+  if (u.drone.aperturas.length > 1) filas.push(['Apertura', 'f/' + u.N, '']);
+  filas.push(['Balance de blancos', u.k + ' K', u.luz]);
+  filas.push(['Filtro ND', u.nombre, u.estado]);
+  return filas;
+}
+
+function renderFicha() {
+  const filas = filasFicha();
+  if (!filas.length) {
+    $('ficha').innerHTML = '<div class="vacio" style="padding:14px 0">Aparece cuando hay una medición.</div>';
+    return;
+  }
+  $('ficha').innerHTML = '<ul class="ficha">' + filas.map(([a, b, c]) =>
+    `<li><span>${a}</span><span>${b}${c ? `<small>${esc(c)}</small>` : ''}</span></li>`).join('') + '</ul>' +
+    '<div class="nota">Configura en este orden: resolución y FPS primero, porque limitan la obturación disponible. Luego monta el filtro y revisa el histograma.</div>';
+}
+
+function textoFicha() {
+  const d = ultimo.drone;
+  const fecha = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+  return `Configuración ${d.nombre} · ${fecha}\n` + filasFicha().map(([a, b, c]) => `${a}: ${b}${c ? ' (' + c + ')' : ''}`).join('\n');
+}
+
+$('btnCopiar').onclick = async () => {
+  if (!ultimo) { $('msgFicha').textContent = 'Primero haz una medición.'; return; }
+  const txt = textoFicha();
+  try {
+    await navigator.clipboard.writeText(txt);
+    $('msgFicha').textContent = 'Ficha copiada.';
+    $('txtCopia').classList.add('hidden');
+  } catch (e) {
+    const ta = $('txtCopia');
+    ta.value = txt; ta.classList.remove('hidden'); ta.focus(); ta.select();
+    $('msgFicha').textContent = 'Mantén presionado el texto y elige Copiar.';
+  }
+};
+
+$('btnGuardar').onclick = () => {
+  if (!ultimo) { $('msgFicha').textContent = 'Primero haz una medición.'; return; }
+  const s = cfg.sel, u = ultimo;
+  hist.unshift({
+    id: Date.now(), fecha: new Date().toISOString(), thumb: medicion.thumb || null,
+    droneId: u.drone.id, drone: u.drone.nombre, fps: s.fps, res: s.res, perfil: u.dlog ? 'D-Log M' : 'Normal',
+    comp: s.comp, ambiente: AMBIENTES.find(a => a.v === s.comp).t, preset: (PRESETS.find(p => p.id === s.preset) || {}).t || 'Personalizado',
+    ev: +u.ev.toFixed(1), filtroMedido, nd: u.nd, iso: u.iso, sh: u.sh, N: u.N, k: u.k,
+    gps: medicion.gps || null, fuente: medicion.esDrone ? 'drone' : medicion.fuente, nota: '', resultado: null
+  });
+  hist = hist.slice(0, 40);
+  $('msgFicha').textContent = guardarHist()
+    ? 'Guardado. Después del vuelo, márcalo en Historial como "Bien", "Faltó filtro" o "Sobró filtro".'
+    : 'No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado.';
+};
+
+// ======================= HISTORIAL =======================
+const RESULTADOS = [['ok', 'Bien'], ['falto', 'Faltó filtro'], ['sobro', 'Sobró filtro']];
+function pintarHist() {
+  const evaluados = hist.filter(h => h.resultado);
+  $('resumenHist').innerHTML = hist.length
+    ? `${hist.length} medición(es) guardada(s), ${evaluados.length} evaluada(s). "Faltó filtro" = la imagen quedó muy clara o la obturación muy rápida; "Sobró filtro" = quedó oscura o tuviste que subir el ISO.`
+    : 'Aún no hay mediciones. Usa "Guardar en historial" en la ficha.';
+  $('listaHist').innerHTML = hist.map((h, i) => {
+    const f = new Date(h.fecha);
+    const cuando = f.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) + ' · ' + f.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    const lugar = h.gps ? ` · ${h.gps.lat.toFixed(3)}, ${h.gps.lng.toFixed(3)}` : '';
+    return `<div class="h-item" data-i="${i}">
+      ${h.thumb ? `<img src="${h.thumb}" alt="">` : '<div class="sinfoto"></div>'}
+      <div style="min-width:0">
+        <div class="t">${h.nd ? 'ND' + h.nd : 'Sin filtro'} · ISO ${h.iso} · 1/${h.sh} · ${h.k} K</div>
+        <div class="m">${cuando}${lugar}<br>${esc(h.drone)} · ${h.res} ${h.fps} FPS · ${h.perfil} · ${esc(h.ambiente)} · EV ${h.ev}${h.filtroMedido ? ` · medido con ND${h.filtroMedido}` : ''}${h.fuente === 'drone' ? ' · foto del drone' : ''}</div>
+        <div class="chips">${RESULTADOS.map(([v, t]) => `<button class="chip sm ${h.resultado === v ? 'on' : ''}" data-r="${v}">${t}</button>`).join('')}</div>
+        <input type="text" data-nota value="${esc(h.nota || '')}" placeholder="Nota: lugar, cómo quedó…" aria-label="Nota">
+        <button class="del" data-del>Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('listaHist').addEventListener('click', e => {
+  const it = e.target.closest('.h-item'); if (!it) return;
+  const h = hist[+it.dataset.i];
+  if (e.target.dataset.r) { h.resultado = h.resultado === e.target.dataset.r ? null : e.target.dataset.r; guardarHist(); pintarHist(); }
+  if (e.target.hasAttribute('data-del')) {
+    if (e.target.dataset.armado) { hist.splice(+it.dataset.i, 1); guardarHist(); pintarHist(); }
+    else { e.target.dataset.armado = '1'; e.target.textContent = 'Toca otra vez para eliminar'; }
+  }
+});
+$('listaHist').addEventListener('change', e => {
+  if (!e.target.hasAttribute('data-nota')) return;
+  hist[+e.target.closest('.h-item').dataset.i].nota = e.target.value.slice(0, 200);
+  guardarHist();
+});
+
+// ======================= INTERFAZ =======================
+let checkMem = [];
+function leerCheck() { try { const v = JSON.parse(localStorage.getItem('nd-vivo-check')); if (Array.isArray(v)) return v; } catch (e) {} return checkMem; }
+function pintarChecklist() {
+  const hechos = leerCheck();
+  $('vivoLista').innerHTML = LIVE_CHECK.map((t, i) =>
+    `<label class="chk ${hechos.includes(i) ? 'ok' : ''}"><input type="checkbox" id="vchk${i}" data-c="${i}" ${hechos.includes(i) ? 'checked' : ''}><span>${t}</span></label>`).join('');
+  const n = hechos.length;
+  $('vivoProg').textContent = n === LIVE_CHECK.length ? 'Todo listo para salir al aire.' : `${n} de ${LIVE_CHECK.length} listos.`;
+}
+
+// ======================= HISTOGRAMA DE EJEMPLO =======================
+let hgModo = 'ok';
+const HG = {
+  ok: { t: 'Correcto' }, oscuro: { t: 'Muy oscuro' }, quemado: { t: 'Quemado' }
+};
+function curvaHist(modo, dlog) {
+  const n = 128, g = (x, m, sd, a) => a * Math.exp(-((x - m) ** 2) / (2 * sd * sd));
+  const v = [];
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1);
+    let y;
+    if (modo === 'oscuro') y = g(x, 0.1, 0.07, 1) + g(x, 0.28, 0.08, 0.45) + g(x, 0.5, 0.06, 0.1);
+    else if (modo === 'quemado') y = g(x, 0.88, 0.07, 1) + g(x, 0.66, 0.09, 0.45) + g(x, 0.45, 0.06, 0.12);
+    else if (dlog) y = g(x, 0.6, 0.09, 1) + g(x, 0.74, 0.05, 0.55) + g(x, 0.42, 0.06, 0.35);
+    else y = g(x, 0.47, 0.15, 1) + g(x, 0.76, 0.07, 0.45) + g(x, 0.2, 0.06, 0.3);
+    y *= 0.92 + 0.08 * Math.sin(i * 1.7) * Math.cos(i * 0.6); // textura de imagen real
+    v.push(y);
+  }
+  if (modo === 'oscuro') v[0] = v[1] = 1.6;     // pegado al borde izquierdo
+  if (modo === 'quemado') v[n - 1] = v[n - 2] = 1.6; // pegado al borde derecho
+  return v;
+}
+function renderHist() {
+  const dlog = cfg.sel.perfil === 'dlog';
+  $('chipsHg').innerHTML = Object.entries(HG).map(([k, o]) => `<button class="chip sm ${k === hgModo ? 'on' : ''}" data-h="${k}">${o.t}${k === 'ok' ? (dlog ? ' · D-Log M' : ' · Normal') : ''}</button>`).join('');
+  // Dibujo al estilo de la ventana de histograma de DJI Fly: caja oscura, 5 columnas, gráfico gris claro
+  const c = $('hgCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const bx = 0, by = 0, bw = W, bh = H - 40, pad = 10, top = by + pad + 6, base = by + bh - pad;
+  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#8b93a1';
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(8,9,10,.92)'; ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5;
+  for (let k = 1; k < 5; k++) { const x = Math.round(bw * k / 5) + .5; ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x, by + bh); ctx.stroke(); }
+  ctx.strokeRect(bx + .75, by + .75, bw - 1.5, bh - 1.5);
+  // "×" de cierre como en DJI Fly (solo decorativo)
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(18, 16); ctx.lineTo(36, 34); ctx.moveTo(36, 16); ctx.lineTo(18, 34); ctx.stroke();
+  let semilla = 7; const rnd = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  const v = curvaHist(hgModo, dlog).map((y, i, a) => (i === 0 || i === a.length - 1) ? y : y * (0.78 + 0.32 * rnd()));
+  const max = Math.max(...v);
+  ctx.beginPath(); ctx.moveTo(bx, base);
+  v.forEach((y, i) => ctx.lineTo(bx + i / (v.length - 1) * bw, base - (y / max) * (base - top)));
+  ctx.lineTo(bx + bw, base); ctx.closePath();
+  ctx.fillStyle = 'rgba(206,209,214,.92)'; ctx.fill();
+  // Guías de la app (DJI Fly no las muestra)
+  if (hgModo === 'oscuro') { ctx.fillStyle = '#e5484d'; ctx.fillRect(bx, by, 7, bh); }
+  if (hgModo === 'quemado') { ctx.fillStyle = '#e5484d'; ctx.fillRect(bx + bw - 7, by, 7, bh); }
+  if (hgModo === 'ok' && dlog) {
+    const x = bw * 0.9;
+    ctx.setLineDash([8, 7]); ctx.strokeStyle = '#f08a24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, by + 4); ctx.lineTo(x, by + bh - 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#f08a24'; ctx.font = '700 21px system-ui, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('no pasar', x - 10, by + 30);
+  }
+  ctx.fillStyle = muted; ctx.font = '600 20px system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('◀ Sombras', 2, H - 12);
+  ctx.textAlign = 'center'; ctx.fillText('Medios', W / 2, H - 12);
+  ctx.textAlign = 'right'; ctx.fillText('Luces ▶', W - 2, H - 12);
+  const textos = {
+    ok: dlog
+      ? 'En D-Log M la montaña es más angosta y se ve plana. Llévala hacia la derecha (+0.3 a +0.7 EV) sin pasar la línea naranja ni tocar el borde: así tendrás menos ruido al dar color.'
+      : 'Montaña repartida hacia el centro y sin tocar ningún borde. Las sombras y los cielos conservan detalle.',
+    oscuro: 'Todo apilado a la izquierda y pegado al borde (rojo): sombras negras, sin detalle y con ruido. Usa un filtro más suave o ninguno; si ya no tienes filtro, sube el ISO.',
+    quemado: 'Apilado a la derecha y pegado al borde (rojo): cielos y luces blancos sin detalle, que no se recuperan en edición. En DJI Fly, con el aviso de sobreexposición activado, esas zonas aparecen con rayas (por ejemplo, sobre nubes muy blancas). Pon un filtro más fuerte o cierra la apertura.'
+  };
+  $('hgTxt').textContent = textos[hgModo];
+}
+
+function pintarSeleccion() {
+  const d = drone();
+  const s = cfg.sel;
+  $('selDrone').innerHTML = cfg.drones.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('selDrone').value = d.id;
+
+  $('presets').innerHTML = PRESETS.map(p => `<button class="chip ${p.full ? 'full' : ''} ${p.id === s.preset ? 'on' : ''}" data-p="${p.id}">${p.t}</button>`).join('');
+  $('vivoCard').classList.toggle('hidden', s.preset !== 'vivo');
+  pintarChecklist();
+  const pr = PRESETS.find(p => p.id === s.preset);
+  $('hintPreset').textContent = pr ? pr.d : 'Personalizado: ajustaste FPS, perfil o resolución a mano.';
+
+  [...$('segPerfil').children].forEach(b => b.classList.toggle('on', b.dataset.v === s.perfil));
+  $('boxDlog').classList.toggle('hidden', s.perfil !== 'dlog');
+  renderHist();
+  $('chipsDlogExp').innerHTML = [0, 0.3, 0.7].map(v => `<button class="chip sm ${v === s.dlogExp ? 'on' : ''}" data-x="${v}">${v ? '+' + v : '0'} EV</button>`).join('');
+  $('hintDlogExp').textContent = s.dlogExp
+    ? `La app busca +${s.dlogExp} EV más de luz en el sensor: puede bajar un poco el filtro.`
+    : 'Exposición neutra. Muchos operadores usan +0.3 a +0.7 EV en D-Log M para tener menos ruido.';
+
+  $('chipsRes').innerHTML = RES.map(r => `<button class="chip ${r === s.res ? 'on' : ''}" data-r="${r}">${r}</button>`).join('');
+  $('chipsFps').innerHTML = FPS.map(f => `<button class="chip ${f === s.fps ? 'on' : ''}" data-v="${f}">${f}</button>`).join('');
+
+  if (d.aperturas.length > 1) {
+    if (!d.aperturas.includes(s.apertura)) s.apertura = d.aperturas[0];
+    $('wrapAp').classList.remove('hidden');
+    $('chipsAp').innerHTML = d.aperturas.map(a => `<button class="chip ${a === s.apertura ? 'on' : ''}" data-v="${a}">f/${a}</button>`).join('');
+  } else {
+    $('wrapAp').classList.add('hidden');
+  }
+
+  if (!AMBIENTES.some(a => a.v === s.comp)) s.comp = 0;
+  $('ambientes').innerHTML = AMBIENTES.map(a =>
+    `<button class="amb ${a.full ? 'full' : ''} ${a.v === s.comp ? 'on' : ''}" data-v="${a.v}">${a.t}<small>${a.ev}</small></button>`).join('');
+  $('hintAmb').textContent = AMBIENTES.find(a => a.v === s.comp).d;
+}
+
+$('guiaAmb').innerHTML = AMBIENTES.map(a => `<div class="g"><b>${a.ev.replace(' EV', '')}</b><div><strong>${a.t}.</strong> ${a.d}</div></div>`).join('');
+
+function cambio() { guardar(); pintarSeleccion(); calcular(); }
+const manual = () => { if (cfg.sel.preset !== 'vivo') cfg.sel.preset = null; };
+
+$('btnGaleria').onclick = () => $('inGaleria').click();
+// En iPhone la cámara del navegador borra los datos de exposición: se guía a la app Cámara
+$('btnCamara').onclick = () => {
+  if (ES_IOS) { $('msgFoto').className = 'msg'; $('msgFoto').textContent = 'En iPhone: ' + PASOS_CAMARA; return; }
+  $('inCamara').click();
+};
+$('inGaleria').onchange = e => { leerFoto(e.target.files[0], 'galeria'); e.target.value = ''; };
+$('inCamara').onchange = e => { leerFoto(e.target.files[0], 'camara'); e.target.value = ''; };
+['mIso', 'mSh', 'mAp', 'mEv'].forEach(i => $(i).addEventListener('input', leerManual));
+$('chipsMedido').onclick = e => {
+  const b = e.target.closest('[data-n]'); if (!b) return;
+  filtroMedido = +b.dataset.n; pintarMedido();
+  if (medicion && medicion.fuente === 'foto') pintarDatosFoto();
+  calcular();
+};
+
+$('selDrone').onchange = e => { cfg.sel.drone = e.target.value; cambio(); };
+$('chipsHg').onclick = e => { const b = e.target.closest('[data-h]'); if (b) { hgModo = b.dataset.h; renderHist(); } };
+$('vivoLista').addEventListener('change', e => {
+  const i = +e.target.dataset.c; if (isNaN(i)) return;
+  let h = leerCheck();
+  h = e.target.checked ? [...new Set([...h, i])] : h.filter(x => x !== i);
+  checkMem = h;
+  try { localStorage.setItem('nd-vivo-check', JSON.stringify(h)); } catch (err) {}
+  pintarChecklist();
+});
+$('btnVivoReset').onclick = () => { checkMem = []; try { localStorage.removeItem('nd-vivo-check'); } catch (e) {} pintarChecklist(); };
+$('presets').onclick = e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const p = PRESETS.find(x => x.id === b.dataset.p);
+  Object.assign(cfg.sel, { preset: p.id, fps: p.fps, perfil: p.perfil, res: p.res });
+  luzManual = null;
+  cambio();
+};
+$('segPerfil').onclick = e => { if (e.target.dataset.v) { cfg.sel.perfil = e.target.dataset.v; manual(); cambio(); } };
+$('chipsDlogExp').onclick = e => { const b = e.target.closest('[data-x]'); if (b) { cfg.sel.dlogExp = +b.dataset.x; cambio(); } };
+$('chipsRes').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { cfg.sel.res = b.dataset.r; manual(); cambio(); } };
+$('chipsFps').onclick = e => { if (e.target.dataset.v) { cfg.sel.fps = +e.target.dataset.v; manual(); cambio(); } };
+$('chipsAp').onclick = e => { if (e.target.dataset.v) { cfg.sel.apertura = +e.target.dataset.v; cambio(); } };
+$('chipsLuz').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { luzManual = b.dataset.l || null; renderWB(); calcular(); } };
+$('ambientes').onclick = e => { const b = e.target.closest('.amb'); if (b) { cfg.sel.comp = +b.dataset.v; cambio(); } };
+
+// ======================= NAVEGACIÓN =======================
+function mostrar(id) {
+  ['principal', 'historial', 'ajustes'].forEach(p => {
+    const el = $(p);
+    if (p === 'principal') el.classList.toggle('hidden', id !== p);
+    else el.classList.toggle('show', id === p);
+  });
+  window.scrollTo(0, 0);
+}
+$('btnHist').onclick = () => { pintarHist(); mostrar('historial'); };
+$('btnHistVolver').onclick = () => { mostrar('principal'); calcular(); };
+
+// ======================= AJUSTES =======================
+function pintarAjustes() {
+  $('listaDrones').innerHTML = cfg.drones.map((d, i) => `
+    <div class="dr" data-i="${i}">
+      <div class="dr-top"><input type="text" data-k="nombre" value="${esc(d.nombre)}" aria-label="Nombre del drone" maxlength="40">${cfg.drones.length > 1 ? '<button class="del" data-quitar>Quitar</button>' : ''}</div>
+      <div class="f" style="margin-bottom:8px"><label>Aperturas</label><input type="text" data-k="aperturas" value="${d.aperturas.join(', ')}"></div>
+      <div class="grid2">
+        <div class="f"><label>ISO mínimo Normal</label><input type="number" data-k="isoNormal" value="${d.isoNormal}"></div>
+        <div class="f"><label>ISO mínimo D-Log M</label><input type="number" data-k="isoDlog" value="${d.isoDlog}"></div>
+      </div>
+      <div class="f" style="margin-bottom:8px"><label>Códigos de foto</label><input type="text" data-k="exif" value="${esc(d.exif.join(', '))}" placeholder="se agregan solos"></div>
+      <div class="f"><label>Filtros que tengo</label></div>
+      <div class="chips">${TODOS_ND.map(n => `<button class="chip ${d.filtros.includes(n) ? 'on' : ''}" data-nd="${n}">ND${n}</button>`).join('')}</div>
+    </div>`).join('');
+}
+
+$('listaDrones').addEventListener('click', e => {
+  if (e.target.hasAttribute('data-quitar')) {
+    if (!e.target.dataset.armado) { e.target.dataset.armado = '1'; e.target.textContent = '¿Quitar?'; return; }
+    cfg.drones.splice(+e.target.closest('.dr').dataset.i, 1);
+    cfg.sel.drone = drone().id;
+    guardar(); pintarAjustes(); return;
+  }
+  const nd = e.target.dataset.nd;
+  if (!nd) return;
+  const d = cfg.drones[+e.target.closest('.dr').dataset.i];
+  const n = +nd;
+  d.filtros = d.filtros.includes(n) ? d.filtros.filter(x => x !== n) : [...d.filtros, n].sort((a, b) => a - b);
+  e.target.classList.toggle('on');
+  guardar();
+});
+
+$('listaDrones').addEventListener('change', e => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  const d = cfg.drones[+e.target.closest('.dr').dataset.i];
+  if (k === 'nombre') {
+    const v = e.target.value.trim().slice(0, 40);
+    if (v) d.nombre = v; else e.target.value = d.nombre;
+  } else if (k === 'aperturas') {
+    const lista = e.target.value.split(/[,;\s]+/).map(Number).filter(x => x > 0.9 && x < 32);
+    if (lista.length) d.aperturas = [...new Set(lista)].sort((a, b) => a - b);
+    e.target.value = d.aperturas.join(', ');
+  } else if (k === 'exif') {
+    d.exif = e.target.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  } else {
+    const v = Math.round(+e.target.value);
+    if (v >= 25 && v <= 12800) d[k] = v; else e.target.value = d[k];
+  }
+  guardar();
+});
+
+$('btnAgregar').onclick = () => {
+  const d = { id: 'u' + Date.now(), nombre: 'Mi drone', aperturas: [2.8], isoNormal: 100, isoDlog: 100, filtros: [8, 16, 32], exif: [] };
+  cfg.drones.push(d); cfg.sel.drone = d.id; guardar(); pintarAjustes();
+  const c = $('listaDrones').lastElementChild.querySelector('[data-k="nombre"]');
+  c.scrollIntoView({ block: 'center' }); c.focus(); c.select();
+};
+function cerrarIntro() { $('intro').classList.add('hidden'); try { localStorage.setItem('nd-intro', '1'); } catch (e) {} }
+try { if (!localStorage.getItem('nd-intro')) $('intro').classList.remove('hidden'); } catch (e) { $('intro').classList.remove('hidden'); }
+$('btnIntroOk').onclick = cerrarIntro;
+$('btnIntroCfg').onclick = () => { cerrarIntro(); $('btnAjustes').click(); };
+
+$('btnAjustes').onclick = () => { pintarAjustes(); mostrar('ajustes'); };
+$('btnVolver').onclick = () => { mostrar('principal'); cambio(); };
+// Confirmación en dos toques (sin ventanas emergentes)
+let resetArmado = null;
+$('btnReset').onclick = () => {
+  const b = $('btnReset');
+  if (!resetArmado) {
+    b.textContent = 'Toca otra vez para confirmar';
+    resetArmado = setTimeout(() => { resetArmado = null; b.textContent = 'Restaurar valores'; }, 3000);
+    return;
+  }
+  clearTimeout(resetArmado); resetArmado = null;
+  b.textContent = 'Valores restaurados';
+  cfg = JSON.parse(JSON.stringify(DEFAULT)); guardar(); pintarAjustes();
+  setTimeout(() => { b.textContent = 'Restaurar valores'; }, 1500);
+};
+
+// ======================= INICIO =======================
+pintarSeleccion();
+pintarMedido();
+calcular();
+setInterval(renderAviso, 60000);
+
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/v-e511a7a5f9c6/sw.js',{scope:'/v-e511a7a5f9c6/'}).catch(()=>{}));</script>
+</body>
+</html>
