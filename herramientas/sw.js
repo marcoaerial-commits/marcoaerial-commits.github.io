@@ -1,8 +1,8 @@
 /* Permite usar las herramientas sin internet. Con conexión siempre carga la versión más nueva. */
-const CACHE = 'herramientas-v1';
+const CACHE = 'herramientas-v2';
 const BASE = ['/herramientas/', '/herramientas/rates/', '/herramientas/nd/',
   '/herramientas/rates/manifest.webmanifest', '/herramientas/nd/manifest.webmanifest',
-  '/herramientas/rates/icono-192.png', '/herramientas/nd/icono-192.png', '/assets/logo-blanco.png'];
+  '/herramientas/rates/icono-192.png', '/herramientas/nd/icono-192.png', '/herramientas/instalar.js', '/assets/logo-blanco.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('herramientas-') && k !== CACHE).map(k => caches.delete(k))))

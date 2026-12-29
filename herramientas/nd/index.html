@@ -165,6 +165,7 @@
 
 <!-- ===================== PANTALLA PRINCIPAL ===================== -->
 <main id="principal">
+  <div id="instalar"></div>
   <section class="card intro hidden" id="intro">
     <p class="lbl">Antes de empezar</p>
     <ul>
@@ -1148,6 +1149,7 @@ calcular();
 setInterval(renderAviso, 60000);
 
 </script>
+<script src="/herramientas/instalar.js" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/herramientas/sw.js',{scope:'/herramientas/'}).catch(()=>{}));</script>
 </body>
 </html>

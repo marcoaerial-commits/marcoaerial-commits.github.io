@@ -89,6 +89,7 @@
 <div class="wrap">
   <h1 id="ttl">Rates FPV</h1>
   <div class="sub" id="sub"></div>
+  <div id="instalar"></div>
   <div class="warn">⚠️ Estos valores son un punto de partida, no una configuración universal. Anota tus rates actuales antes de cambiarlos y prueba cada perfil en un espacio abierto y sin personas.</div>
   <div class="seg" id="seg"></div>
 
@@ -398,6 +399,7 @@ function renderAll(){ renderSeg(); renderChips(); render(); }
 document.getElementById("tune").oninput=e=>{tune=+e.target.value; render();};
 renderAll();
 </script>
+<script src="/herramientas/instalar.js" defer></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/herramientas/sw.js',{scope:'/herramientas/'}).catch(()=>{}));</script>
 </body>
 </html>
