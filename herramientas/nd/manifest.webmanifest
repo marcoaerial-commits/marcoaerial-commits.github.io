@@ -1,9 +1,9 @@
 {
-  "name": "Rates FPV · MarcoFPV",
-  "short_name": "Rates FPV",
+  "name": "Filtro ND · MarcoFPV",
+  "short_name": "Filtro ND",
   "lang": "es",
-  "start_url": "/v-e511a7a5f9c6/rates/",
-  "scope": "/v-e511a7a5f9c6/rates/",
+  "start_url": "/herramientas/nd/",
+  "scope": "/herramientas/nd/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
