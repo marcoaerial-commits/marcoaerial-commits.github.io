@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de filtro ND para drones DJI | MarcoFPV</title>
 <meta name="description" content="Elige una foto y descubre qué filtro ND usar con tu drone, con ISO, obturación y balance de blancos sugeridos. Gratis y sin subir tus fotos.">
-<meta name="theme-color" content="#0f1216">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
@@ -19,9 +19,9 @@
     --chip: #eef0f3; --gold: #b86b00; --gold-bg: rgba(240,138,36,.12);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #0f1216; --card: #181c22; --text: #eef1f5; --muted: #8b93a1; --line: #262c35; --chip: #222831; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
+    :root:not([data-theme="light"]) { --bg: #000000; --card: #0f0f0f; --text: #f2f2f2; --muted: #9a9a9a; --line: #2a2a2a; --chip: #1c1c1c; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --bg: #0f1216; --card: #181c22; --text: #eef1f5; --muted: #8b93a1; --line: #262c35; --chip: #222831; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
+  :root[data-theme="dark"] { --bg: #000000; --card: #0f0f0f; --text: #f2f2f2; --muted: #9a9a9a; --line: #2a2a2a; --chip: #1c1c1c; --gold: #ffb25e; --gold-bg: rgba(240,138,36,.14); color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, system-ui, Roboto, sans-serif; }
   body { padding-block: 14px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 560px; margin: 0 auto; }
@@ -935,7 +935,7 @@ function renderHist() {
   // Dibujo al estilo de la ventana de histograma de DJI Fly: caja oscura, 5 columnas, gráfico gris claro
   const c = $('hgCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height;
   const bx = 0, by = 0, bw = W, bh = H - 40, pad = 10, top = by + pad + 6, base = by + bh - pad;
-  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#8b93a1';
+  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#9a9a9a';
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(8,9,10,.92)'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5;
